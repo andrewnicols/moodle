@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/10.5/phpunit.xsd"
+  bootstrap="public/lib/phpunit/bootstrap.php"
+  processIsolation="false"
+  backupGlobals="false"
+  backupStaticProperties="false"
+  cacheResult="false"
+  failOnDeprecation="true"
+  failOnWarning="true"
+  beStrictAboutTestsThatDoNotTestAnything="false"
+  beStrictAboutOutputDuringTests="true"
+  cacheDirectory=".phpunit.cache"
+>
+  <extensions>
+    <bootstrap class="core\tests\phpunit\moodle_extension"/>
+  </extensions>
+  <testsuites>
+    <testsuite name="diagnose_di">
+      <file>public/lib/tests/di_test.php</file>
+    </testsuite>
+    <testsuite name="diagnose_question_versions">
+      <file>public/question/tests/versions_test.php</file>
+    </testsuite>
+    <testsuite name="diagnose_calendar_container">
+      <file>public/calendar/tests/container_test.php</file>
+    </testsuite>
+  </testsuites>
+</phpunit>
