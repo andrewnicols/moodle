@@ -93,6 +93,10 @@ abstract class advanced_testcase extends base_testcase {
             $this->testdbtransaction = null;
         }
 
+        $diagnosticdb = $DB instanceof sqlsrv_native_moodle_database ? $DB : null;
+        $diagnostictest = static::class . '::' . $this->name();
+        $diagnosticdb?->debug_temp_test_cleanup('before test cleanup', $diagnostictest);
+
         if ($this->resetAfterTest === true) {
             if ($this->testdbtransaction) {
                 $DB->force_transaction_rollback();
@@ -117,6 +121,8 @@ abstract class advanced_testcase extends base_testcase {
             }
             self::resetAllData(true);
         }
+
+        $diagnosticdb?->debug_temp_test_cleanup('after test cleanup', $diagnostictest);
 
         // Reset context cache.
         context_helper::reset_caches();

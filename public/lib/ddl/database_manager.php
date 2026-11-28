@@ -321,17 +321,23 @@ class database_manager {
      * @return void
      */
     public function drop_table(xmldb_table $xmldb_table) {
-        // Check table exists
-        if (!$this->table_exists($xmldb_table)) {
-            throw new ddl_table_missing_exception($xmldb_table->getName());
-        }
+        $diagnosticdb = $this->mdb instanceof sqlsrv_native_moodle_database ? $this->mdb : null;
+        $diagnosticdb?->debug_temp_table_state('before drop', $xmldb_table->getName());
+        try {
+            // Check table exists.
+            if (!$this->table_exists($xmldb_table)) {
+                throw new ddl_table_missing_exception($xmldb_table->getName());
+            }
 
-        if (!$sqlarr = $this->generator->getDropTableSQL($xmldb_table)) {
-            throw new ddl_exception('ddlunknownerror', null, 'table drop sql not generated');
-        }
-        $this->execute_sql_arr($sqlarr, array($xmldb_table->getName()));
+            if (!$sqlarr = $this->generator->getDropTableSQL($xmldb_table)) {
+                throw new ddl_exception('ddlunknownerror', null, 'table drop sql not generated');
+            }
+            $this->execute_sql_arr($sqlarr, [$xmldb_table->getName()]);
 
-        $this->generator->cleanup_after_drop($xmldb_table);
+            $this->generator->cleanup_after_drop($xmldb_table);
+        } finally {
+            $diagnosticdb?->debug_temp_table_state('after drop', $xmldb_table->getName());
+        }
     }
 
     /**
@@ -457,16 +463,21 @@ class database_manager {
      * @return void
      */
     public function create_temp_table(xmldb_table $xmldb_table) {
+        $diagnosticdb = $this->mdb instanceof sqlsrv_native_moodle_database ? $this->mdb : null;
+        $diagnosticdb?->debug_temp_table_state('before create', $xmldb_table->getName());
+        try {
+            // Check table doesn't exist.
+            if ($this->table_exists($xmldb_table)) {
+                throw new ddl_exception('ddltablealreadyexists', $xmldb_table->getName());
+            }
 
-        // Check table doesn't exist
-        if ($this->table_exists($xmldb_table)) {
-            throw new ddl_exception('ddltablealreadyexists', $xmldb_table->getName());
+            if (!$sqlarr = $this->generator->getCreateTempTableSQL($xmldb_table)) {
+                throw new ddl_exception('ddlunknownerror', null, 'temp table create sql not generated');
+            }
+            $this->execute_sql_arr($sqlarr, [$xmldb_table->getName()]);
+        } finally {
+            $diagnosticdb?->debug_temp_table_state('after create', $xmldb_table->getName());
         }
-
-        if (!$sqlarr = $this->generator->getCreateTempTableSQL($xmldb_table)) {
-            throw new ddl_exception('ddlunknownerror', null, 'temp table create sql not generated');
-        }
-        $this->execute_sql_arr($sqlarr, array($xmldb_table->getName()));
     }
 
     /**

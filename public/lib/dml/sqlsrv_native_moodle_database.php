@@ -41,6 +41,8 @@ class sqlsrv_native_moodle_database extends moodle_database {
     protected $last_error_reporting; // To handle SQL*Server-Native driver default verbosity
     protected $temptables; // Control existing temptables (sqlsrv_moodle_temptables object)
     protected $collation;  // current DB collation cache
+    /** @var array<string, bool> Temporary tables touched during the current test. */
+    private array $diagnostictemptables = [];
     /**
      * Does the used db version support ANSI way of limiting (2012 and higher)
      * @var bool
@@ -82,6 +84,77 @@ class sqlsrv_native_moodle_database extends moodle_database {
      */
     public function __construct($external=false) {
         parent::__construct($external);
+    }
+
+    /**
+     * Record SQL Server temporary-table state for the current diagnostic run.
+     *
+     * @param string $phase Diagnostic phase
+     * @param string $table Temporary table name
+     * @param string|null $test Test name, if known
+     */
+    public function debug_temp_table_state(string $phase, string $table, ?string $test = null): void {
+        if (
+            !defined('PHPUNIT_TEST') || !PHPUNIT_TEST ||
+            !in_array($table, ['backup_ids_temp', 'temp_mock_search_area'], true)
+        ) {
+            return;
+        }
+
+        $this->diagnostictemptables[$table] = true;
+        $state = [
+            'phase' => $phase,
+            'table' => $table,
+            'test' => $test,
+            'time' => microtime(true),
+            'pid' => getmypid(),
+            'registered' => $this->temptables && $this->temptables->is_temptable($table),
+            'moodletransaction' => $this->is_transaction_started(),
+        ];
+        if ($test === null) {
+            foreach (debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT | DEBUG_BACKTRACE_IGNORE_ARGS, 40) as $frame) {
+                if (($frame['object'] ?? null) instanceof \PHPUnit\Framework\TestCase) {
+                    $state['test'] = get_class($frame['object']) . '::' . $frame['object']->name();
+                    break;
+                }
+            }
+        }
+
+        try {
+            $statement = @sqlsrv_query(
+                $this->sqlsrv,
+                "SELECT @@SPID AS spid, @@TRANCOUNT AS trancount, XACT_STATE() AS xactstate,
+                        OBJECT_ID(N'tempdb..' + CAST(? AS nvarchar(128))) AS objectid",
+                ['#' . $this->get_prefix() . $table],
+            );
+            if ($statement === false) {
+                $state['probe'] = 'query failed';
+            } else {
+                $row = sqlsrv_fetch_array($statement, SQLSRV_FETCH_ASSOC);
+                $state['sql'] = $row === false || $row === null ? 'no result' : $row;
+                sqlsrv_free_stmt($statement);
+            }
+        } catch (\Throwable $e) {
+            $state['probe'] = get_class($e) . ': ' . $e->getMessage();
+        }
+
+        $logpath = defined('PHPUNIT_SQLSRV_TEMP_LOG') ? PHPUNIT_SQLSRV_TEMP_LOG : '/shared/phpunit-temp-diagnostics.log';
+        @file_put_contents($logpath, '[DEBUG-sqlsrv-temp] ' . json_encode($state) . "\n", FILE_APPEND | LOCK_EX);
+    }
+
+    /**
+     * Record test cleanup boundaries only when a watched table was touched.
+     *
+     * @param string $phase Diagnostic phase
+     * @param string|null $test Test name, if known
+     */
+    public function debug_temp_test_cleanup(string $phase, ?string $test = null): void {
+        foreach (array_keys($this->diagnostictemptables) as $table) {
+            $this->debug_temp_table_state($phase, $table, $test);
+        }
+        if ($phase === 'after test cleanup') {
+            $this->diagnostictemptables = [];
+        }
     }
 
     /**
@@ -585,6 +658,7 @@ class sqlsrv_native_moodle_database extends moodle_database {
         $this->query_end($result);
 
         if (!$result) {
+            $this->debug_temp_table_state('column metadata query failed', $table);
             return array ();
         }
 
@@ -636,6 +710,10 @@ class sqlsrv_native_moodle_database extends moodle_database {
             $structure[$info->name] = new database_column_info($info);
         }
         $this->free_result($result);
+
+        if (!$structure) {
+            $this->debug_temp_table_state('empty column metadata', $table);
+        }
 
         return $structure;
     }
@@ -1627,9 +1705,14 @@ class sqlsrv_native_moodle_database extends moodle_database {
      * @return void
      */
     protected function commit_transaction() {
-        $this->query_start('native sqlsrv_commit', NULL, SQL_QUERY_AUX);
-        $result = sqlsrv_commit($this->sqlsrv);
-        $this->query_end($result);
+        $this->debug_temp_test_cleanup('before commit');
+        try {
+            $this->query_start('native sqlsrv_commit', null, SQL_QUERY_AUX);
+            $result = sqlsrv_commit($this->sqlsrv);
+            $this->query_end($result);
+        } finally {
+            $this->debug_temp_test_cleanup('after commit');
+        }
     }
 
     /**
@@ -1638,9 +1721,14 @@ class sqlsrv_native_moodle_database extends moodle_database {
      * @return void
      */
     protected function rollback_transaction() {
-        $this->query_start('native sqlsrv_rollback', NULL, SQL_QUERY_AUX);
-        $result = sqlsrv_rollback($this->sqlsrv);
-        $this->query_end($result);
+        $this->debug_temp_test_cleanup('before rollback');
+        try {
+            $this->query_start('native sqlsrv_rollback', null, SQL_QUERY_AUX);
+            $result = sqlsrv_rollback($this->sqlsrv);
+            $this->query_end($result);
+        } finally {
+            $this->debug_temp_test_cleanup('after rollback');
+        }
     }
 
     /**
