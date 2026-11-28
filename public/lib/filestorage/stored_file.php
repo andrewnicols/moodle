@@ -100,26 +100,16 @@ class stored_file {
      *
      * @return array
      */
-    public function __serialize(): array {
+    public function __sleep() {
         // We only ever want the file_record saved, not the file_storage object.
-        return ['file_record' => $this->file_record];
+        return ['file_record'];
     }
 
     /**
      * Magic method, called during unserialization.
-     *
-     * @param array $data Array of object properties.
      */
-    public function __unserialize(array $data): void {
-        // Normalize keys for backward compatibility with pre-upgrade serialized data.
-        $normalised = [];
-        foreach ($data as $name => $value) {
-            $parts = explode("\x00", (string) $name);
-            $normalised[end($parts)] = $value;
-        }
-
+    public function __wakeup() {
         // Recreate our stored_file based on the file_record, and using file storage retrieved the correct way.
-        $this->file_record = $normalised['file_record'] ?? null;
         $this->__construct(get_file_storage(), $this->file_record);
     }
 
