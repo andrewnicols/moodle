@@ -195,6 +195,7 @@ final class users_test extends route_testcase {
         $this->setAdminUser();
 
         $response = $this->process_api_request('GET', '/users?search=Zzorder');
+        $this->assertSame(200, $response->getStatusCode(), '[DEBUG-user-search] ' . (string) $response->getBody());
         $this->assertEquals(
             [(int) $a->id, (int) $b->id, (int) $c->id],
             array_column($this->decode_response($response, true)['items'], 'id'),
