@@ -202,6 +202,7 @@ final class users_test extends route_testcase {
         );
 
         $response = $this->process_api_request('GET', '/users?search=Zzorder&sort=-firstName');
+        $this->assertSame(200, $response->getStatusCode(), '[DEBUG-user-sort] ' . (string) $response->getBody());
         $this->assertEquals(
             [(int) $c->id, (int) $b->id, (int) $a->id],
             array_column($this->decode_response($response, true)['items'], 'id'),
