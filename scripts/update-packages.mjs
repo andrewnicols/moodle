@@ -34,7 +34,7 @@ import chalk from 'chalk';
 import { Command } from 'commander';
 import { readdirSync } from 'fs';
 import path from 'path';
-import { fileURLToPath } from 'url';
+import { fileURLToPath, pathToFileURL } from 'url';
 import { getRootDir } from './lib/util.mjs';
 
 const rootDir = getRootDir();
@@ -75,7 +75,7 @@ async function updatePackages(names) {
     console.log(chalk.blue.bold(`Running ${selected.length} package update script(s)...\n`));
 
     for (const pkg of selected) {
-        const { init } = await import(pkg.file);
+        const { init } = await import(pathToFileURL(pkg.file).href);
         await init();
         console.log('');
     }

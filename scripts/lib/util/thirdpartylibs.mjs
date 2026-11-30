@@ -29,7 +29,7 @@ import xpath from 'xpath';
  * Update the version of the package in thirdpartylibs.xml file.
  *
  * @param {string} componentPath The path to the component that contains the thirdpartylibs.xml file.
- * @param {string} packageLocation The location of the package in the thirdpartylibs.xml file.
+ * @param {string} packageLocation The location of the package, using either path separator.
  * @param {string} packageName The name of the package to update the version for.
  * @param {string} version The updated package version
  */
@@ -42,7 +42,8 @@ export const updateThirdPartyLibsXml = (componentPath, packageLocation, packageN
 
     let xmlContent = fs.readFileSync(xmlPath, 'utf-8');
     const doc = new DOMParser().parseFromString(xmlContent);
-    const library = xpath.select(`//libraries/library[location="${packageLocation}"]`, doc);
+    const location = packageLocation.replaceAll('\\', '/');
+    const library = xpath.select(`//libraries/library[location="${location}"]`, doc);
 
     if (library.length === 0) {
         throw new Error(`Library with name ${packageName} not found at location ${packageLocation} in thirdpartylibs.xml`);

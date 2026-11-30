@@ -53,11 +53,11 @@ function externalBootstrapInternals(bootstrapDir) {
                 }
                 const resolved = path.resolve(path.dirname(args.importer), args.path);
                 if (resolved.startsWith(domDir + path.sep) || resolved === domDir) {
-                    const rel = path.relative(srcDir, resolved);
+                    const rel = path.relative(srcDir, resolved).replaceAll('\\', '/');
                     return {path: `./${rel}`, external: true};
                 }
                 if (resolved.startsWith(utilDir + path.sep) || resolved === utilDir) {
-                    const rel = path.relative(srcDir, resolved);
+                    const rel = path.relative(srcDir, resolved).replaceAll('\\', '/');
                     return {path: `./${rel}`, external: true};
                 }
                 return null;
