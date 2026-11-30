@@ -29,6 +29,9 @@ jobs:
       - name: Installing node stuff
         run: npm ci
 
+      - name: Testing build scripts
+        run: node --test scripts/tests/update-packages.test.mjs scripts/tests/xo.test.cjs scripts/tests/bootstrap.test.mjs
+
       - name: Running grunt
         run: npx grunt ${{ github.event.inputs.grunt_extra_options }}
 

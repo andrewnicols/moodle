@@ -49,11 +49,14 @@ const lintTypescript = (grunt, targets, {fix = false} = {}) => new Promise((reso
         return;
     }
 
-    const xoBin = path.join(grunt.moodleEnv.gruntFilePath, 'node_modules', '.bin', 'xo');
+    const xoBin = path.join(grunt.moodleEnv.gruntFilePath, 'node_modules', 'xo', 'dist', 'cli.js');
     const args = fix ? ['--fix', ...targets] : targets;
 
-    spawn(xoBin, args, {cwd: grunt.moodleEnv.gruntFilePath, stdio: 'inherit'})
-        .on('error', reject)
+    const child = spawn(process.execPath, [path.join(__dirname, '..', 'xo-runner.cjs')], {
+        cwd: grunt.moodleEnv.gruntFilePath,
+        stdio: ['pipe', 'inherit', 'inherit'],
+    });
+    child.on('error', reject)
         .on('close', code => {
             if (code === 0) {
                 resolve();
@@ -61,6 +64,8 @@ const lintTypescript = (grunt, targets, {fix = false} = {}) => new Promise((reso
             }
             reject(new Error('XO reported problems in the TypeScript sources.'));
         });
+    child.stdin.on('error', reject);
+    child.stdin.end(JSON.stringify([xoBin, ...args]));
 });
 
 /**
