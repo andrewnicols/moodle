@@ -469,4 +469,33 @@ final class router_test extends route_testcase {
             500,
         ];
     }
+
+    /**
+     * Debugging is not displayed on routes whose output must not be broken by it.
+     *
+     * @param string $method
+     * @param string $path
+     * @param bool $expected Whether debugging may be displayed after the request
+     */
+    #[\PHPUnit\Framework\Attributes\DataProvider('debug_display_provider')]
+    public function test_debug_display(string $method, string $path, bool $expected): void {
+        $this->resetAfterTest();
+
+        $this->get_app()->handle($this->create_request($method, $path, ''));
+
+        $this->assertSame($expected, debug::should_display_debugging());
+    }
+
+    /**
+     * Data provider for test_debug_display.
+     *
+     * @return \Generator
+     */
+    public static function debug_display_provider(): \Generator {
+        yield 'REST API' => ['GET', '/api/rest/v2/core/strings/en/core/yes', false];
+        yield 'Batch' => ['POST', '/api/$batch', false];
+        yield 'Shim' => ['GET', '/lib/exampleshimroute.php', false];
+        yield 'Shortlink' => ['GET', '/s/abcdef', false];
+        yield 'Page' => ['GET', '/core/check/controller/test', true];
+    }
 }

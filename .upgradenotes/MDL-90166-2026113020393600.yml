@@ -1,0 +1,9 @@
+issueNumber: MDL-90166
+notes:
+  core:
+    - type: improved
+      message: >-
+        A new \core\debug class lets code decide during the request whether
+        debugging may be displayed, instead of defining NO_DEBUG_DISPLAY before
+        config.php. Call \core\debug::set_display_debugging(false) to send
+        debugging and PHP errors to the error log.

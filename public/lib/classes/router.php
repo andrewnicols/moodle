@@ -35,6 +35,7 @@ use core\router\middleware\{
     moodle_bootstrap_middleware,
     moodle_scope_attribute_middleware,
     moodle_route_attribute_middleware,
+    no_debug_display_middleware,
     uri_normalisation_middleware,
     validation_middleware,
 };
@@ -263,6 +264,7 @@ class router {
                 route_loader_interface::ROUTE_GROUP_OAUTH2 => $this->configure_oauth2_route($collection),
                 route_loader_interface::ROUTE_GROUP_SHIM => $this->configure_shim_route($collection),
                 route_loader_interface::ROUTE_GROUP_SHORTLINK => array_walk($collection, [$this, 'configure_shortlink_route']),
+                route_loader_interface::ROUTE_BATCH_API => $collection->add(di::get(no_debug_display_middleware::class)),
                 default => null,
             };
         }
@@ -283,7 +285,9 @@ class router {
 
             // Add a Middleware to set the Cache-Control headers for all REST Responses.
             ->add(di::get(cache_control_middleware::class))
-            ->add(di::get(deprecated_api_route_middleware::class));
+            ->add(di::get(deprecated_api_route_middleware::class))
+            // Keep this last, so it runs first and debugging from the middleware above goes to the log.
+            ->add(di::get(no_debug_display_middleware::class));
 
     }
 
@@ -318,7 +322,9 @@ class router {
     protected function configure_shim_route(RouteGroupInterface $group): void {
         $group
             // Note: In the future we may wish to add a shim middleware to notify users of updated bookmarks.
-            ->add(di::get(validation_middleware::class));
+            ->add(di::get(validation_middleware::class))
+            // Keep this last, so it runs first and debugging from the middleware above goes to the log.
+            ->add(di::get(no_debug_display_middleware::class));
     }
 
     /**
@@ -329,7 +335,9 @@ class router {
     protected function configure_shortlink_route($group): void {
         $group
             ->add(di::get(moodle_authentication_middleware::class))
-            ->add(di::get(validation_middleware::class));
+            ->add(di::get(validation_middleware::class))
+            // Keep this last, so it runs first and debugging from the middleware above goes to the log.
+            ->add(di::get(no_debug_display_middleware::class));
     }
 
 
