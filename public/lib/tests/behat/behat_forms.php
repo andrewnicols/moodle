@@ -140,8 +140,6 @@ class behat_forms extends behat_base {
             return;
         }
 
-        // We already know that we waited for the DOM and the JS to be loaded, even the editor
-        // so, we will use the reduced timeout as it is a common task and we should save time.
         try {
             $this->wait_for_pending_js();
             // Expand all fieldsets link - which will only be there if there is more than one collapsible section.
@@ -156,7 +154,7 @@ class behat_forms extends behat_base {
                     "//a[contains(concat(' ', @class, ' '), ' icons-collapse-expand ') and @aria-expanded = 'false']";
 
             $collapseexpandlink = $this->find('xpath', $expandallxpath . '|' . $expandsectionold . '|' . $expandsectioncurrent,
-                    false, false, behat_base::get_reduced_timeout());
+                    false, false, 0);
             $collapseexpandlink->click();
             $this->wait_for_pending_js();
 
@@ -172,7 +170,7 @@ class behat_forms extends behat_base {
             $showmorexpath = "//a[normalize-space(.)='" . get_string('showmore', 'form') . "']" .
                 "[contains(concat(' ', normalize-space(@class), ' '), ' moreless-toggler')]";
 
-            // We don't wait here as we already waited when getting the expand fieldsets links.
+            // Pending JavaScript has already settled, so these controls do not need polling either.
             if (!$showmores = $this->getSession()->getPage()->findAll('xpath', $showmorexpath)) {
                 return;
             }

@@ -174,9 +174,10 @@ class behat_completion extends behat_base {
         $conditionslistlabel = get_string('completionrequirements', 'core_course', $activityname);
         $selector = "div[aria-label='$conditionslistlabel']";
 
+        $this->wait_for_pending_js();
         try {
             // If there is a dropdown, open it.
-            $dropdownnode = $this->find('css', $selector . ' .dropdown-menu');
+            $dropdownnode = $this->find('css', $selector . ' .dropdown-menu', false, false, 0);
             if (!$dropdownnode->hasClass('show')) {
                 $params = ["button.dropdown-toggle", "css_element", $selector, "css_element"];
                 $this->execute("behat_general::i_click_on_in_the", $params);

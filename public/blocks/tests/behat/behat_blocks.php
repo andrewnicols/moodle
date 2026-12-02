@@ -109,8 +109,10 @@ class behat_blocks extends behat_base {
      * @param string $blockname
      */
     public function i_add_the_block_if_not_present($blockname) {
+        $this->wait_for_pending_js();
+        [$selector, $locator] = $this->transform_text_selector('block', $blockname);
         try {
-            $this->get_text_selector_node('block', $blockname);
+            $this->find($selector, $locator, false, false, 0);
         } catch (ElementNotFoundException $e) {
             $this->execute('behat_blocks::i_add_the_block', [$blockname]);
         }
