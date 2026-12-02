@@ -40,30 +40,24 @@ Feature: An administrator can filter user accounts by role, cohort and other pro
       | Role name         | Student     |
       | Course short name | C1          |
     And I click on "Apply" "button" in the "[data-region='report-filters']" "css_element"
-    Then the following text assertions should hold:
-      | text       | assertion      | container           | selector |
-      | User One   | should see     | reportbuilder-table | table    |
-      | User Two   | should see     | reportbuilder-table | table    |
-      | User Three | should see     | reportbuilder-table | table    |
-      | User Four  | should not see | reportbuilder-table | table    |
+    Then I should see "User One" in the "reportbuilder-table" "table"
+    And I should see "User Two" in the "reportbuilder-table" "table"
+    And I should see "User Three" in the "reportbuilder-table" "table"
+    And I should not see "User Four" in the "reportbuilder-table" "table"
     And I click on "Reset all" "button" in the "[data-region='report-filters']" "css_element"
     And I set the following fields in the "Cohort ID" "core_reportbuilder > Filter" to these values:
       | Cohort ID operator | Is equal to |
       | Cohort ID value    | CH1         |
     And I click on "Apply" "button" in the "[data-region='report-filters']" "css_element"
-    And the following text assertions should hold:
-      | text       | assertion      | container           | selector |
-      | User One   | should not see | reportbuilder-table | table    |
-      | User Two   | should see     | reportbuilder-table | table    |
-      | User Three | should see     | reportbuilder-table | table    |
-      | User Four  | should not see | reportbuilder-table | table    |
+    And I should not see "User One" in the "reportbuilder-table" "table"
+    And I should see "User Two" in the "reportbuilder-table" "table"
+    And I should see "User Three" in the "reportbuilder-table" "table"
+    And I should not see "User Four" in the "reportbuilder-table" "table"
     And I click on "Reset all" "button" in the "[data-region='report-filters']" "css_element"
-    And the following text assertions should hold:
-      | text       | assertion  | container           | selector |
-      | User One   | should see | reportbuilder-table | table    |
-      | User Two   | should see | reportbuilder-table | table    |
-      | User Three | should see | reportbuilder-table | table    |
-      | User Four  | should see | reportbuilder-table | table    |
+    And I should see "User One" in the "reportbuilder-table" "table"
+    And I should see "User Two" in the "reportbuilder-table" "table"
+    And I should see "User Three" in the "reportbuilder-table" "table"
+    And I should see "User Four" in the "reportbuilder-table" "table"
 
   @javascript
   Scenario: Filter user accounts by confirm and authentication method
@@ -71,22 +65,18 @@ Feature: An administrator can filter user accounts by role, cohort and other pro
     And I set the following fields in the "Confirmed" "core_reportbuilder > Filter" to these values:
       | Confirmed operator | No |
     And I click on "Apply" "button" in the "[data-region='report-filters']" "css_element"
-    Then the following text assertions should hold:
-      | text       | assertion      | container           | selector |
-      | User One   | should see     | reportbuilder-table | table    |
-      | User Two   | should not see | reportbuilder-table | table    |
-      | User Three | should not see | reportbuilder-table | table    |
-      | User Four  | should see     | reportbuilder-table | table    |
+    Then I should see "User One" in the "reportbuilder-table" "table"
+    And I should not see "User Two" in the "reportbuilder-table" "table"
+    And I should not see "User Three" in the "reportbuilder-table" "table"
+    And I should see "User Four" in the "reportbuilder-table" "table"
     And I set the following fields in the "Authentication" "core_reportbuilder > Filter" to these values:
       | Authentication operator | Is equal to     |
       | Authentication value    | Manual accounts |
     And I click on "Apply" "button" in the "[data-region='report-filters']" "css_element"
-    And the following text assertions should hold:
-      | text       | assertion      | container           | selector |
-      | User One   | should see     | reportbuilder-table | table    |
-      | User Two   | should not see | reportbuilder-table | table    |
-      | User Three | should not see | reportbuilder-table | table    |
-      | User Four  | should not see | reportbuilder-table | table    |
+    And I should see "User One" in the "reportbuilder-table" "table"
+    And I should not see "User Two" in the "reportbuilder-table" "table"
+    And I should not see "User Three" in the "reportbuilder-table" "table"
+    And I should not see "User Four" in the "reportbuilder-table" "table"
 
   @javascript
   Scenario: Filter user accounts by enrolled in any course
@@ -94,21 +84,17 @@ Feature: An administrator can filter user accounts by role, cohort and other pro
     And I set the following fields in the "Enrolled in any course" "core_reportbuilder > Filter" to these values:
       | Enrolled in any course operator | Yes |
     And I click on "Apply" "button" in the "[data-region='report-filters']" "css_element"
-    Then the following text assertions should hold:
-      | text       | assertion      | container           | selector |
-      | User One   | should see     | reportbuilder-table | table    |
-      | User Two   | should see     | reportbuilder-table | table    |
-      | User Three | should see     | reportbuilder-table | table    |
-      | User Four  | should not see | reportbuilder-table | table    |
+    Then I should see "User One" in the "reportbuilder-table" "table"
+    And I should see "User Two" in the "reportbuilder-table" "table"
+    And I should see "User Three" in the "reportbuilder-table" "table"
+    And I should not see "User Four" in the "reportbuilder-table" "table"
     And I set the following fields in the "Enrolled in any course" "core_reportbuilder > Filter" to these values:
       | Enrolled in any course operator | No |
     And I click on "Apply" "button" in the "[data-region='report-filters']" "css_element"
-    And the following text assertions should hold:
-      | text       | assertion      | container           | selector |
-      | User One   | should not see | reportbuilder-table | table    |
-      | User Two   | should not see | reportbuilder-table | table    |
-      | User Three | should not see | reportbuilder-table | table    |
-      | User Four  | should see     | reportbuilder-table | table    |
+    And I should not see "User One" in the "reportbuilder-table" "table"
+    And I should not see "User Two" in the "reportbuilder-table" "table"
+    And I should not see "User Three" in the "reportbuilder-table" "table"
+    And I should see "User Four" in the "reportbuilder-table" "table"
 
   @javascript
   Scenario: Filter user accounts by last IP address
@@ -117,29 +103,23 @@ Feature: An administrator can filter user accounts by role, cohort and other pro
       | Last IP address operator | Is equal to |
       | Last IP address value    | 127.0.1.1   |
     And I click on "Apply" "button" in the "[data-region='report-filters']" "css_element"
-    Then the following text assertions should hold:
-      | text       | assertion      | container           | selector |
-      | User One   | should see     | reportbuilder-table | table    |
-      | User Two   | should not see | reportbuilder-table | table    |
-      | User Three | should not see | reportbuilder-table | table    |
-      | User Four  | should not see | reportbuilder-table | table    |
+    Then I should see "User One" in the "reportbuilder-table" "table"
+    And I should not see "User Two" in the "reportbuilder-table" "table"
+    And I should not see "User Three" in the "reportbuilder-table" "table"
+    And I should not see "User Four" in the "reportbuilder-table" "table"
     And I set the following fields in the "Last IP address" "core_reportbuilder > Filter" to these values:
       | Last IP address operator | Is equal to |
       | Last IP address value    | 127.0.1.2   |
     And I click on "Apply" "button" in the "[data-region='report-filters']" "css_element"
-    And the following text assertions should hold:
-      | text       | assertion      | container           | selector |
-      | User One   | should not see | reportbuilder-table | table    |
-      | User Two   | should not see | reportbuilder-table | table    |
-      | User Three | should not see | reportbuilder-table | table    |
-      | User Four  | should see     | reportbuilder-table | table    |
+    And I should not see "User One" in the "reportbuilder-table" "table"
+    And I should not see "User Two" in the "reportbuilder-table" "table"
+    And I should not see "User Three" in the "reportbuilder-table" "table"
+    And I should see "User Four" in the "reportbuilder-table" "table"
     And I click on "Reset all" "button" in the "[data-region='report-filters']" "css_element"
-    And the following text assertions should hold:
-      | text       | assertion  | container           | selector |
-      | User One   | should see | reportbuilder-table | table    |
-      | User Two   | should see | reportbuilder-table | table    |
-      | User Three | should see | reportbuilder-table | table    |
-      | User Four  | should see | reportbuilder-table | table    |
+    And I should see "User One" in the "reportbuilder-table" "table"
+    And I should see "User Two" in the "reportbuilder-table" "table"
+    And I should see "User Three" in the "reportbuilder-table" "table"
+    And I should see "User Four" in the "reportbuilder-table" "table"
 
   @javascript
   Scenario: Filter users by institution and department
@@ -148,20 +128,16 @@ Feature: An administrator can filter user accounts by role, cohort and other pro
       | Institution operator | Is equal to |
       | Institution value    | moodle      |
     And I click on "Apply" "button" in the "[data-region='report-filters']" "css_element"
-    Then the following text assertions should hold:
-      | text       | assertion      | container           | selector |
-      | User One   | should see     | reportbuilder-table | table    |
-      | User Two   | should see     | reportbuilder-table | table    |
-      | User Three | should not see | reportbuilder-table | table    |
-      | User Four  | should not see | reportbuilder-table | table    |
+    Then I should see "User One" in the "reportbuilder-table" "table"
+    And I should see "User Two" in the "reportbuilder-table" "table"
+    And I should not see "User Three" in the "reportbuilder-table" "table"
+    And I should not see "User Four" in the "reportbuilder-table" "table"
     And I set the following fields in the "Department" "core_reportbuilder > Filter" to these values:
       | Department operator | Is equal to |
       | Department value    | red         |
     And I click on "Apply" "button" in the "[data-region='report-filters']" "css_element"
-    And the following text assertions should hold:
-      | text     | assertion      | container           | selector |
-      | User One | should see     | reportbuilder-table | table    |
-      | User Two | should not see | reportbuilder-table | table    |
+    And I should see "User One" in the "reportbuilder-table" "table"
+    And I should not see "User Two" in the "reportbuilder-table" "table"
 
   @javascript
   Scenario: Filter users by custom profile field (specific or any)
@@ -170,23 +146,19 @@ Feature: An administrator can filter user accounts by role, cohort and other pro
       | Favourite frog operator | Is equal to |
       | Favourite frog value    | Kermit      |
     And I click on "Apply" "button" in the "[data-region='report-filters']" "css_element"
-    Then the following text assertions should hold:
-      | text       | assertion      | container           | selector |
-      | User One   | should see     | reportbuilder-table | table    |
-      | User Two   | should not see | reportbuilder-table | table    |
-      | User Three | should not see | reportbuilder-table | table    |
-      | User Four  | should not see | reportbuilder-table | table    |
+    Then I should see "User One" in the "reportbuilder-table" "table"
+    And I should not see "User Two" in the "reportbuilder-table" "table"
+    And I should not see "User Three" in the "reportbuilder-table" "table"
+    And I should not see "User Four" in the "reportbuilder-table" "table"
     And I click on "Reset all" "button" in the "[data-region='report-filters']" "css_element"
     And I set the following fields in the "Type of undead" "core_reportbuilder > Filter" to these values:
       | Type of undead operator | Is equal to |
       | Type of undead value    | Zombie      |
     And I click on "Apply" "button" in the "[data-region='report-filters']" "css_element"
-    And the following text assertions should hold:
-      | text       | assertion      | container           | selector |
-      | User Two   | should see     | reportbuilder-table | table    |
-      | User One   | should not see | reportbuilder-table | table    |
-      | User Three | should not see | reportbuilder-table | table    |
-      | User Four  | should not see | reportbuilder-table | table    |
+    And I should see "User Two" in the "reportbuilder-table" "table"
+    And I should not see "User One" in the "reportbuilder-table" "table"
+    And I should not see "User Three" in the "reportbuilder-table" "table"
+    And I should not see "User Four" in the "reportbuilder-table" "table"
 
   @javascript
   Scenario: Filter users by full name
@@ -195,20 +167,16 @@ Feature: An administrator can filter user accounts by role, cohort and other pro
       | Full name operator | Is equal to |
       | Full name value    | User One    |
     And I click on "Apply" "button" in the "[data-region='report-filters']" "css_element"
-    Then the following text assertions should hold:
-      | text       | assertion      | container           | selector |
-      | User One   | should see     | reportbuilder-table | table    |
-      | User Two   | should not see | reportbuilder-table | table    |
-      | User Three | should not see | reportbuilder-table | table    |
-      | User Four  | should not see | reportbuilder-table | table    |
+    Then I should see "User One" in the "reportbuilder-table" "table"
+    And I should not see "User Two" in the "reportbuilder-table" "table"
+    And I should not see "User Three" in the "reportbuilder-table" "table"
+    And I should not see "User Four" in the "reportbuilder-table" "table"
     And I click on "Reset all" "button" in the "[data-region='report-filters']" "css_element"
     And I set the following fields in the "Full name" "core_reportbuilder > Filter" to these values:
       | Full name operator | Is equal to |
       | Full name value    | User Two    |
     And I click on "Apply" "button" in the "[data-region='report-filters']" "css_element"
-    And the following text assertions should hold:
-      | text       | assertion      | container           | selector |
-      | User Two   | should see     | reportbuilder-table | table    |
-      | User One   | should not see | reportbuilder-table | table    |
-      | User Three | should not see | reportbuilder-table | table    |
-      | User Four  | should not see | reportbuilder-table | table    |
+    And I should see "User Two" in the "reportbuilder-table" "table"
+    And I should not see "User One" in the "reportbuilder-table" "table"
+    And I should not see "User Three" in the "reportbuilder-table" "table"
+    And I should not see "User Four" in the "reportbuilder-table" "table"

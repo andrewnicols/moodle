@@ -269,13 +269,11 @@ Feature: Course participants can be filtered
 
     And I click on "Apply filters" "button"
 
-    Then the following text assertions should hold:
-      | text         | assertion      | container    | selector |
-      | Student 1    | should see     | participants | table    |
-      | Student 2    | should not see | participants | table    |
-      | Student 3    | should not see | participants | table    |
-      | Student 4    | should not see | participants | table    |
-      | Patricia Pea | should not see | participants | table    |
+    Then I should see "Student 1" in the "participants" "table"
+    And I should not see "Student 2" in the "participants" "table"
+    And I should not see "Student 3" in the "participants" "table"
+    And I should not see "Student 4" in the "participants" "table"
+    And I should not see "Patricia Pea" in the "participants" "table"
 
   @javascript @profile_grouped_text_assertions
   Scenario: Filter users who have not accessed a course
@@ -291,13 +289,11 @@ Feature: Course participants can be filtered
     And I set the field "type" in the "Filter 1" "fieldset" to "Inactive for more than"
     And I set the field "Type or select..." in the "Filter 1" "fieldset" to "Never"
     And I click on "Apply filters" "button"
-    Then the following text assertions should hold:
-      | text            | assertion      | container    | selector |
-      | Student 2       | should see     | participants | table    |
-      | Student 3       | should see     | participants | table    |
-      | Trendy Learnson | should see     | participants | table    |
-      | Student 1       | should not see | participants | table    |
-      | Patricia Pea    | should not see | participants | table    |
+    Then I should see "Student 2" in the "participants" "table"
+    And I should see "Student 3" in the "participants" "table"
+    And I should see "Trendy Learnson" in the "participants" "table"
+    And I should not see "Student 1" in the "participants" "table"
+    And I should not see "Patricia Pea" in the "participants" "table"
 
   @javascript
   Scenario: Multiple filters applied (All filterset match type)
