@@ -91,7 +91,7 @@ class BehatExtension implements ExtensionInterface {
         // Load step count formatter.
         $this->loadMoodleStepcountFormatter($container);
 
-        $this->loadMoodleProfileFormatter($container);
+        $this->loadMoodleProfileFormatter($container, $config);
 
         // Load screenshot formatter.
         $this->loadMoodleScreenshotFormatter($container);
@@ -136,8 +136,9 @@ class BehatExtension implements ExtensionInterface {
      * Load the opt-in streaming performance profiler.
      *
      * @param ContainerBuilder $container Service container
+     * @param array $config Extension configuration
      */
-    protected function loadMoodleProfileFormatter(ContainerBuilder $container): void {
+    protected function loadMoodleProfileFormatter(ContainerBuilder $container, array $config): void {
         $definition = new Definition('Moodle\BehatExtension\Output\Formatter\MoodleProfileFormatter', [
             'moodle_profile',
             'Stream step and scenario lifecycle timings as JSON Lines',
@@ -146,6 +147,16 @@ class BehatExtension implements ExtensionInterface {
         ]);
         $definition->addTag(OutputExtension::FORMATTER_TAG, ['priority' => 101]);
         $container->setDefinition(OutputExtension::FORMATTER_TAG . '.moodle_profile', $definition);
+
+        if (!empty($config['profile_output'])) {
+            $controller = new Definition('Moodle\BehatExtension\Output\Cli\ProfileController', [
+                new Reference(OutputExtension::MANAGER_ID),
+                $config['profile_output'],
+            ]);
+            // CLI --format disables configured formatters, so enable profiling after the output controller.
+            $controller->addTag(CliExtension::CONTROLLER_TAG, ['priority' => 999]);
+            $container->setDefinition(CliExtension::CONTROLLER_TAG . '.moodle_profile', $controller);
+        }
     }
 
     /**
@@ -253,6 +264,9 @@ class BehatExtension implements ExtensionInterface {
                 ->prototype('variable')->end()
                 ->end()
             ->scalarNode('moodledirroot')
+                ->defaultNull()
+                ->end()
+            ->scalarNode('profile_output')
                 ->defaultNull()
                 ->end()
             ->end()

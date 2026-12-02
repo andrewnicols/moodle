@@ -34,13 +34,21 @@ use Behat\Gherkin\Node\ScenarioLikeInterface;
 use Behat\Gherkin\Node\StepNode;
 use Behat\Testwork\Call\CallResult;
 use Behat\Testwork\Environment\Environment;
+use Behat\Testwork\Output\Cli\OutputController;
+use Behat\Testwork\Output\OutputManager;
 use Behat\Testwork\Output\Printer\OutputPrinter;
 use Behat\Testwork\Suite\Suite;
 use Behat\Testwork\Tester\Setup\SuccessfulSetup;
 use Behat\Testwork\Tester\Setup\SuccessfulTeardown;
 use Moodle\BehatExtension\Output\Formatter\MoodleProfileFormatter;
+use Moodle\BehatExtension\Output\Cli\ProfileController;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionMethod;
+use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Input\ArrayInput;
+use Symfony\Component\Console\Output\BufferedOutput;
+use Symfony\Component\EventDispatcher\EventDispatcher;
 
 /**
  * Tests for streaming Behat performance profiles.
@@ -51,7 +59,56 @@ use ReflectionMethod;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 #[CoversClass(MoodleProfileFormatter::class)]
+#[CoversClass(ProfileController::class)]
 final class behat_profile_formatter_test extends \basic_testcase {
+    /**
+     * Configuration-based profiling survives explicit CI formatters without duplicating subscriptions.
+     *
+     * @param array $formats Explicit CLI formats
+     */
+    #[DataProvider('profile_formats_provider')]
+    public function test_configured_profile_preserves_cli_formatters(array $formats): void {
+        $dispatcher = new EventDispatcher();
+        $manager = new OutputManager($dispatcher);
+        $progressprinter = $this->createMock(OutputPrinter::class);
+        $progressprinter->expects($this->never())->method('setOutputPath');
+        $profileprinter = $this->createMock(OutputPrinter::class);
+        $profileprinter->expects($this->once())->method('setOutputPath')
+            ->with('/shared/behat-profile-' . getmypid() . '.jsonl');
+        $manager->registerFormatter(new MoodleProfileFormatter('moodle_progress', 'Progress', [], $progressprinter));
+        $manager->registerFormatter(new MoodleProfileFormatter('moodle_profile', 'Profile', [], $profileprinter));
+
+        $outputcontroller = new OutputController($manager);
+        $command = new Command('behat');
+        $outputcontroller->configure($command);
+        $input = new ArrayInput(['--format' => $formats], $command->getDefinition());
+        $output = new BufferedOutput();
+        $outputcontroller->execute($input, $output);
+
+        $controller = new ProfileController($manager, '/shared/behat-profile-{pid}.jsonl');
+        $controller->configure($command);
+        $this->assertNull($controller->execute($input, $output));
+
+        $listeners = $dispatcher->getListeners(BeforeStepTested::BEFORE);
+        $this->assertCount(2, $listeners);
+        $this->assertSame(['moodle_progress', 'moodle_profile'], array_map(
+            static fn(array $listener): string => $listener[0]->getName(),
+            $listeners,
+        ));
+    }
+
+    /**
+     * CLI combinations used alongside configuration-based profiling.
+     *
+     * @return array
+     */
+    public static function profile_formats_provider(): array {
+        return [
+            'CI chooses other formatters' => [['moodle_progress']],
+            'CLI also requests profiling' => [['moodle_progress', 'moodle_profile']],
+        ];
+    }
+
     /**
      * Create a formatter with deterministic monotonic times and collect its JSON output.
      *

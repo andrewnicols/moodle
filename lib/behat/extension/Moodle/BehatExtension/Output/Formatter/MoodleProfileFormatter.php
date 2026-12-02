@@ -38,6 +38,10 @@ use ReflectionMethod;
  * must use its own output file. Completed records survive an interrupted run.
  * Only active steps are retained in memory; no browser commands are added.
  *
+ * CI jobs with fixed CLI formatters can instead set
+ * $CFG->behat_config['default']['extensions']['Moodle\BehatExtension']['profile_output']
+ * to an output path. Use {pid} in the filename to separate workers and reruns.
+ *
  * @package    core
  * @category   test
  * @copyright  2026 Andrew Nicols <andrew@nicols.co.uk>
