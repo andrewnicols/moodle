@@ -91,6 +91,8 @@ class BehatExtension implements ExtensionInterface {
         // Load step count formatter.
         $this->loadMoodleStepcountFormatter($container);
 
+        $this->loadMoodleProfileFormatter($container);
+
         // Load screenshot formatter.
         $this->loadMoodleScreenshotFormatter($container);
 
@@ -128,6 +130,22 @@ class BehatExtension implements ExtensionInterface {
         ]);
         $definition->addTag(OutputExtension::FORMATTER_TAG, ['priority' => 101]);
         $container->setDefinition(OutputExtension::FORMATTER_TAG . '.moodle_stepcount', $definition);
+    }
+
+    /**
+     * Load the opt-in streaming performance profiler.
+     *
+     * @param ContainerBuilder $container Service container
+     */
+    protected function loadMoodleProfileFormatter(ContainerBuilder $container): void {
+        $definition = new Definition('Moodle\BehatExtension\Output\Formatter\MoodleProfileFormatter', [
+            'moodle_profile',
+            'Stream step and scenario lifecycle timings as JSON Lines',
+            [],
+            $this->createOutputPrinterDefinition(),
+        ]);
+        $definition->addTag(OutputExtension::FORMATTER_TAG, ['priority' => 101]);
+        $container->setDefinition(OutputExtension::FORMATTER_TAG . '.moodle_profile', $definition);
     }
 
     /**
