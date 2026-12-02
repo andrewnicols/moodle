@@ -1006,9 +1006,9 @@ class behat_general extends behat_base {
      *
      * The table must have text, assertion, container, and selector columns. Assertions are "should see" or
      * "should not see"; cells do not need quotes. Containers must exist even for negative assertions.
-     * In JavaScript sessions, visibility determines whether text is seen. All rows are looked up again
-     * on each poll, with the normal timeout shared by appearance and visibility checks. A group containing
-     * negatives cannot pass before the reduced timeout has elapsed, independently of feature tags.
+     * In JavaScript sessions, visibility determines whether text is seen. Groups containing negatives defer
+     * DOM lookups until the reduced settling timeout has elapsed, independently of feature tags. All rows
+     * are then looked up afresh on each validation poll, sharing the normal timeout.
      *
      * @Then /^the following text assertions should hold:$/
      * @param TableNode $table Text assertions
@@ -1056,6 +1056,10 @@ class behat_general extends behat_base {
         try {
             $this->spin(
                 function ($context, $args) use ($assertions, $javascript, &$failures): bool {
+                    if (microtime(true) < $args['settleuntil']) {
+                        return false;
+                    }
+
                     $failures = [];
                     foreach ($assertions as $assertion) {
                         try {
@@ -1085,7 +1089,7 @@ class behat_general extends behat_base {
                         }
                     }
 
-                    return !$failures && microtime(true) >= $args['settleuntil'];
+                    return !$failures;
                 },
                 ['settleuntil' => microtime(true) + ($javascript && $hasnegative ? self::get_reduced_timeout() : 0)],
                 self::get_timeout(),

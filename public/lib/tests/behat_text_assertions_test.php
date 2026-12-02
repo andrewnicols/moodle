@@ -151,17 +151,13 @@ final class behat_text_assertions_test extends \basic_testcase {
     }
 
     /**
-     * All negatives share a single settling deadline even without an opt-in feature tag.
+     * Negatives share one settling deadline without querying the DOM during that allowance.
      */
     public function test_negatives_share_one_settling_allowance(): void {
         $driver = $this->createMock(CoreDriver::class);
         $context = $this->context($driver);
         $container = new NodeElement('//main', $context->getSession());
-        $driver->expects($this->exactly(8))->method('find')->willReturnOnConsecutiveCalls(
-            [$container],
-            [],
-            [$container],
-            [],
+        $driver->expects($this->exactly(4))->method('find')->willReturnOnConsecutiveCalls(
             [$container],
             [],
             [$container],
@@ -257,6 +253,45 @@ final class behat_text_assertions_test extends \basic_testcase {
     }
 
     /**
+     * A positive that previously passed is checked afresh before the group can succeed.
+     */
+    public function test_successful_positives_are_rechecked_until_the_group_passes(): void {
+        $driver = $this->createMock(CoreDriver::class);
+        $context = $this->context($driver);
+        $container = new NodeElement('//main', $context->getSession());
+        $visible = $this->createMock(NodeElement::class);
+        $visible->expects($this->exactly(3))->method('isVisible')->willReturn(true);
+        $driver->expects($this->exactly(12))->method('find')->willReturnOnConsecutiveCalls(
+            [$container],
+            [$visible],
+            [$container],
+            [$visible],
+            [$container],
+            [],
+            [$container],
+            [],
+            [$container],
+            [$visible],
+            [$container],
+            [],
+        );
+        $context->expects($this->once())->method('spin')->willReturnCallback(
+            function ($callback, $args) use ($context): bool {
+                $args['settleuntil'] = 0;
+                $this->assertFalse($callback($context, $args));
+                $this->assertFalse($callback($context, $args));
+                $this->assertTrue($callback($context, $args));
+                return true;
+            },
+        );
+        $context->the_following_text_assertions_should_hold(new TableNode([
+            ['text', 'assertion', 'container', 'selector'],
+            ['Present', 'should see', '//main', 'xpath_element'],
+            ['Absent', 'should not see', '//main', 'xpath_element'],
+        ]));
+    }
+
+    /**
      * Missing containers never satisfy negatives and every failing row is identified.
      */
     public function test_failure_lists_rows_and_missing_containers(): void {
@@ -265,6 +300,7 @@ final class behat_text_assertions_test extends \basic_testcase {
         $context = $this->context($driver);
         $context->expects($this->once())->method('spin')->willReturnCallback(
             function ($callback, $args, $timeout, $exception) use ($context): never {
+                $args['settleuntil'] = 0;
                 $this->assertFalse($callback($context, $args));
                 throw $exception;
             },
