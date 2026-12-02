@@ -40,11 +40,13 @@ Feature: The my overview block allows users to group courses by custom fields
     And I am on the "My courses" page logged in as "student1"
     And I click on "All" "button" in the "Course overview" "block"
     When I click on "Checkbox field: Yes" "link" in the "Course overview" "block"
-    Then I should see "Course 1" in the "Course overview" "block"
-    And I should not see "Course 2" in the "Course overview" "block"
-    And I should not see "Course 3" in the "Course overview" "block"
-    And I should see "Course 4" in the "Course overview" "block"
-    And I should not see "Course 5" in the "Course overview" "block"
+    Then the following text assertions should hold:
+      | text     | assertion      | container       | selector |
+      | Course 1 | should see     | Course overview | block    |
+      | Course 2 | should not see | Course overview | block    |
+      | Course 3 | should not see | Course overview | block    |
+      | Course 4 | should see     | Course overview | block    |
+      | Course 5 | should not see | Course overview | block    |
 
   Scenario: Group courses by checkbox: No
     Given the following config values are set as admin:
@@ -53,11 +55,13 @@ Feature: The my overview block allows users to group courses by custom fields
     And I am on the "My courses" page logged in as "student1"
     And I click on "All" "button" in the "Course overview" "block"
     When I click on "Checkbox field: No" "link" in the "Course overview" "block"
-    Then I should not see "Course 1" in the "Course overview" "block"
-    And I should see "Course 2" in the "Course overview" "block"
-    And I should see "Course 3" in the "Course overview" "block"
-    And I should not see "Course 4" in the "Course overview" "block"
-    And I should see "Course 5" in the "Course overview" "block"
+    Then the following text assertions should hold:
+      | text     | assertion      | container       | selector |
+      | Course 1 | should not see | Course overview | block    |
+      | Course 2 | should see     | Course overview | block    |
+      | Course 3 | should see     | Course overview | block    |
+      | Course 4 | should not see | Course overview | block    |
+      | Course 5 | should see     | Course overview | block    |
 
   Scenario: Group courses by date: 1 February 2001
     Given the following config values are set as admin:
@@ -66,11 +70,13 @@ Feature: The my overview block allows users to group courses by custom fields
     And I am on the "My courses" page logged in as "student1"
     And I click on "All" "button" in the "Course overview" "block"
     When I click on "1 February 2001" "link" in the "Course overview" "block"
-    Then I should see "Course 1" in the "Course overview" "block"
-    And I should not see "Course 2" in the "Course overview" "block"
-    And I should see "Course 3" in the "Course overview" "block"
-    And I should not see "Course 4" in the "Course overview" "block"
-    And I should not see "Course 5" in the "Course overview" "block"
+    Then the following text assertions should hold:
+      | text     | assertion      | container       | selector |
+      | Course 1 | should see     | Course overview | block    |
+      | Course 2 | should not see | Course overview | block    |
+      | Course 3 | should see     | Course overview | block    |
+      | Course 4 | should not see | Course overview | block    |
+      | Course 5 | should not see | Course overview | block    |
 
   Scenario: Group courses by date: 6 August 1980
     Given the following config values are set as admin:
@@ -79,11 +85,13 @@ Feature: The my overview block allows users to group courses by custom fields
     And I am on the "My courses" page logged in as "student1"
     And I click on "All" "button" in the "Course overview" "block"
     When I click on "6 August 1980" "link" in the "Course overview" "block"
-    Then I should not see "Course 1" in the "Course overview" "block"
-    And I should not see "Course 2" in the "Course overview" "block"
-    And I should not see "Course 3" in the "Course overview" "block"
-    And I should not see "Course 4" in the "Course overview" "block"
-    And I should see "Course 5" in the "Course overview" "block"
+    Then the following text assertions should hold:
+      | text     | assertion      | container       | selector |
+      | Course 1 | should not see | Course overview | block    |
+      | Course 2 | should not see | Course overview | block    |
+      | Course 3 | should not see | Course overview | block    |
+      | Course 4 | should not see | Course overview | block    |
+      | Course 5 | should see     | Course overview | block    |
 
   Scenario: Group courses by date: No Date field
     Given the following config values are set as admin:
@@ -92,11 +100,13 @@ Feature: The my overview block allows users to group courses by custom fields
     And I am on the "My courses" page logged in as "student1"
     And I click on "All" "button" in the "Course overview" "block"
     When I click on "No Date field" "link" in the "Course overview" "block"
-    Then I should not see "Course 1" in the "Course overview" "block"
-    And I should not see "Course 2" in the "Course overview" "block"
-    And I should not see "Course 3" in the "Course overview" "block"
-    And I should see "Course 4" in the "Course overview" "block"
-    And I should not see "Course 5" in the "Course overview" "block"
+    Then the following text assertions should hold:
+      | text     | assertion      | container       | selector |
+      | Course 1 | should not see | Course overview | block    |
+      | Course 2 | should not see | Course overview | block    |
+      | Course 3 | should not see | Course overview | block    |
+      | Course 4 | should see     | Course overview | block    |
+      | Course 5 | should not see | Course overview | block    |
 
   Scenario: Group courses by select: Option 1
     Given the following config values are set as admin:
@@ -106,11 +116,13 @@ Feature: The my overview block allows users to group courses by custom fields
     And I click on "All" "button" in the "Course overview" "block"
     And I should not see "Option 4" in the "Course overview" "block"
     When I click on "Option 1" "link" in the "Course overview" "block"
-    Then I should see "Course 1" in the "Course overview" "block"
-    And I should not see "Course 2" in the "Course overview" "block"
-    And I should not see "Course 3" in the "Course overview" "block"
-    And I should not see "Course 4" in the "Course overview" "block"
-    And I should not see "Course 5" in the "Course overview" "block"
+    Then the following text assertions should hold:
+      | text     | assertion      | container       | selector |
+      | Course 1 | should see     | Course overview | block    |
+      | Course 2 | should not see | Course overview | block    |
+      | Course 3 | should not see | Course overview | block    |
+      | Course 4 | should not see | Course overview | block    |
+      | Course 5 | should not see | Course overview | block    |
 
   Scenario: Group courses by select: Option 2
     Given the following config values are set as admin:
@@ -119,11 +131,13 @@ Feature: The my overview block allows users to group courses by custom fields
     And I am on the "My courses" page logged in as "student1"
     And I click on "All" "button" in the "Course overview" "block"
     When I click on "Option 2" "link" in the "Course overview" "block"
-    Then I should not see "Course 1" in the "Course overview" "block"
-    And I should not see "Course 2" in the "Course overview" "block"
-    And I should see "Course 3" in the "Course overview" "block"
-    And I should not see "Course 4" in the "Course overview" "block"
-    And I should see "Course 5" in the "Course overview" "block"
+    Then the following text assertions should hold:
+      | text     | assertion      | container       | selector |
+      | Course 1 | should not see | Course overview | block    |
+      | Course 2 | should not see | Course overview | block    |
+      | Course 3 | should see     | Course overview | block    |
+      | Course 4 | should not see | Course overview | block    |
+      | Course 5 | should see     | Course overview | block    |
 
   Scenario: Group courses by select: No Select field
     Given the following config values are set as admin:
@@ -132,11 +146,13 @@ Feature: The my overview block allows users to group courses by custom fields
     And I am on the "My courses" page logged in as "student1"
     And I click on "All" "button" in the "Course overview" "block"
     When I click on "No Select field" "link" in the "Course overview" "block"
-    Then I should not see "Course 1" in the "Course overview" "block"
-    And I should see "Course 2" in the "Course overview" "block"
-    And I should not see "Course 3" in the "Course overview" "block"
-    And I should not see "Course 4" in the "Course overview" "block"
-    And I should not see "Course 5" in the "Course overview" "block"
+    Then the following text assertions should hold:
+      | text     | assertion      | container       | selector |
+      | Course 1 | should not see | Course overview | block    |
+      | Course 2 | should see     | Course overview | block    |
+      | Course 3 | should not see | Course overview | block    |
+      | Course 4 | should not see | Course overview | block    |
+      | Course 5 | should not see | Course overview | block    |
 
   Scenario: Group courses by text: fish
     Given the following config values are set as admin:
@@ -145,11 +161,13 @@ Feature: The my overview block allows users to group courses by custom fields
     And I am on the "My courses" page logged in as "student1"
     And I click on "All" "button" in the "Course overview" "block"
     When I click on "fish" "link" in the "Course overview" "block"
-    Then I should see "Course 1" in the "Course overview" "block"
-    And I should not see "Course 2" in the "Course overview" "block"
-    And I should not see "Course 3" in the "Course overview" "block"
-    And I should not see "Course 4" in the "Course overview" "block"
-    And I should see "Course 5" in the "Course overview" "block"
+    Then the following text assertions should hold:
+      | text     | assertion      | container       | selector |
+      | Course 1 | should see     | Course overview | block    |
+      | Course 2 | should not see | Course overview | block    |
+      | Course 3 | should not see | Course overview | block    |
+      | Course 4 | should not see | Course overview | block    |
+      | Course 5 | should see     | Course overview | block    |
 
   Scenario: Group courses by text: dog
     Given the following config values are set as admin:
@@ -158,11 +176,13 @@ Feature: The my overview block allows users to group courses by custom fields
     And I am on the "My courses" page logged in as "student1"
     And I click on "All" "button" in the "Course overview" "block"
     When I click on "dog" "link" in the "Course overview" "block"
-    Then I should not see "Course 1" in the "Course overview" "block"
-    And I should not see "Course 2" in the "Course overview" "block"
-    And I should see "Course 3" in the "Course overview" "block"
-    And I should not see "Course 4" in the "Course overview" "block"
-    And I should not see "Course 5" in the "Course overview" "block"
+    Then the following text assertions should hold:
+      | text     | assertion      | container       | selector |
+      | Course 1 | should not see | Course overview | block    |
+      | Course 2 | should not see | Course overview | block    |
+      | Course 3 | should see     | Course overview | block    |
+      | Course 4 | should not see | Course overview | block    |
+      | Course 5 | should not see | Course overview | block    |
 
   Scenario: Group courses by text: No Text field
     Given the following config values are set as admin:
@@ -171,11 +191,13 @@ Feature: The my overview block allows users to group courses by custom fields
     And I am on the "My courses" page logged in as "student1"
     And I click on "All" "button" in the "Course overview" "block"
     When I click on "No Text field" "link" in the "Course overview" "block"
-    Then I should not see "Course 1" in the "Course overview" "block"
-    And I should see "Course 2" in the "Course overview" "block"
-    And I should not see "Course 3" in the "Course overview" "block"
-    And I should not see "Course 4" in the "Course overview" "block"
-    And I should not see "Course 5" in the "Course overview" "block"
+    Then the following text assertions should hold:
+      | text     | assertion      | container       | selector |
+      | Course 1 | should not see | Course overview | block    |
+      | Course 2 | should see     | Course overview | block    |
+      | Course 3 | should not see | Course overview | block    |
+      | Course 4 | should not see | Course overview | block    |
+      | Course 5 | should not see | Course overview | block    |
 
   Scenario: Hidden fields not displayed when configuring the custom field filters
     Given I log in as "admin"
@@ -196,5 +218,7 @@ Feature: The my overview block allows users to group courses by custom fields
     And I log out
     When I am on the "My courses" page logged in as "student1"
     And I click on "All" "button" in the "Course overview" "block"
-    Then I should not see "penguin" in the "Course overview" "block"
-    Then I should not see "No text field" in the "Course overview" "block"
+    Then the following text assertions should hold:
+      | text          | assertion      | container       | selector |
+      | penguin       | should not see | Course overview | block    |
+      | No text field | should not see | Course overview | block    |

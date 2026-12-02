@@ -168,34 +168,40 @@ Feature: Course category management interface performs as expected
     And I go to the courses management page
     And I start watching to see if a new page loads
     And I should see the "Course categories and courses" management page
-    And I should see "Cat 1" in the "#course-category-listings ul" "css_element"
-    And I should see "Cat 2" in the "#course-category-listings ul" "css_element"
-    And I should not see "Cat 1-1" in the "#course-category-listings ul" "css_element"
-    And I should not see "Cat 1-2" in the "#course-category-listings ul" "css_element"
-    And I should not see "Cat 1-1-1" in the "#course-category-listings ul" "css_element"
-    And I should not see "Cat 1-1-2" in the "#course-category-listings ul" "css_element"
-    And I should not see "Cat 2-1" in the "#course-category-listings ul" "css_element"
-    And I should not see "Cat 2-1-1" in the "#course-category-listings ul" "css_element"
+    And the following text assertions should hold:
+      | text      | assertion      | container                    | selector    |
+      | Cat 1     | should see     | #course-category-listings ul | css_element |
+      | Cat 2     | should see     | #course-category-listings ul | css_element |
+      | Cat 1-1   | should not see | #course-category-listings ul | css_element |
+      | Cat 1-2   | should not see | #course-category-listings ul | css_element |
+      | Cat 1-1-1 | should not see | #course-category-listings ul | css_element |
+      | Cat 1-1-2 | should not see | #course-category-listings ul | css_element |
+      | Cat 2-1   | should not see | #course-category-listings ul | css_element |
+      | Cat 2-1-1 | should not see | #course-category-listings ul | css_element |
     And I click to expand category "CAT1" in the management interface
     And a new page should not have loaded since I started watching
-    And I should see "Cat 1" in the "#course-category-listings ul" "css_element"
-    And I should see "Cat 2" in the "#course-category-listings ul" "css_element"
-    And I should see "Cat 1-1" in the "#course-category-listings ul" "css_element"
-    And I should see "Cat 1-2" in the "#course-category-listings ul" "css_element"
-    And I should not see "Cat 1-1-1" in the "#course-category-listings ul" "css_element"
-    And I should not see "Cat 1-1-2" in the "#course-category-listings ul" "css_element"
-    And I should not see "Cat 2-1" in the "#course-category-listings ul" "css_element"
-    And I should not see "Cat 2-1-1" in the "#course-category-listings ul" "css_element"
+    And the following text assertions should hold:
+      | text      | assertion      | container                    | selector    |
+      | Cat 1     | should see     | #course-category-listings ul | css_element |
+      | Cat 2     | should see     | #course-category-listings ul | css_element |
+      | Cat 1-1   | should see     | #course-category-listings ul | css_element |
+      | Cat 1-2   | should see     | #course-category-listings ul | css_element |
+      | Cat 1-1-1 | should not see | #course-category-listings ul | css_element |
+      | Cat 1-1-2 | should not see | #course-category-listings ul | css_element |
+      | Cat 2-1   | should not see | #course-category-listings ul | css_element |
+      | Cat 2-1-1 | should not see | #course-category-listings ul | css_element |
     And I click to expand category "CAT3" in the management interface
     And a new page should not have loaded since I started watching
-    And I should see "Cat 1" in the "#course-category-listings ul" "css_element"
-    And I should see "Cat 2" in the "#course-category-listings ul" "css_element"
-    And I should see "Cat 1-1" in the "#course-category-listings ul" "css_element"
-    And I should see "Cat 1-2" in the "#course-category-listings ul" "css_element"
-    And I should see "Cat 1-1-1" in the "#course-category-listings ul" "css_element"
-    And I should see "Cat 1-1-2" in the "#course-category-listings ul" "css_element"
-    And I should not see "Cat 2-1" in the "#course-category-listings ul" "css_element"
-    And I should not see "Cat 2-1-1" in the "#course-category-listings ul" "css_element"
+    And the following text assertions should hold:
+      | text      | assertion      | container                    | selector    |
+      | Cat 1     | should see     | #course-category-listings ul | css_element |
+      | Cat 2     | should see     | #course-category-listings ul | css_element |
+      | Cat 1-1   | should see     | #course-category-listings ul | css_element |
+      | Cat 1-2   | should see     | #course-category-listings ul | css_element |
+      | Cat 1-1-1 | should see     | #course-category-listings ul | css_element |
+      | Cat 1-1-2 | should see     | #course-category-listings ul | css_element |
+      | Cat 2-1   | should not see | #course-category-listings ul | css_element |
+      | Cat 2-1-1 | should not see | #course-category-listings ul | css_element |
     And I click to expand category "CAT2" in the management interface
     And a new page should not have loaded since I started watching
     And I should see "Cat 1" in the "#course-category-listings ul" "css_element"
@@ -407,22 +413,26 @@ Feature: Course category management interface performs as expected
     And I should not see "Course 12"
     And "#course-listing .pagination" "css_element" should exist
     And I should see "Showing courses 1 to 5 of 12 courses"
-    And I should not see "First" in the "#course-listing .pagination" "css_element"
-    And I should not see "Prev" in the "#course-listing .pagination" "css_element"
-    And I should see "1" in the "#course-listing .pagination" "css_element"
-    And I should see "2" in the "#course-listing .pagination" "css_element"
-    And I should see "3" in the "#course-listing .pagination" "css_element"
-    And I should see "Next" in the "#course-listing .pagination" "css_element"
+    And the following text assertions should hold:
+      | text  | assertion      | container                   | selector    |
+      | First | should not see | #course-listing .pagination | css_element |
+      | Prev  | should not see | #course-listing .pagination | css_element |
+      | 1     | should see     | #course-listing .pagination | css_element |
+      | 2     | should see     | #course-listing .pagination | css_element |
+      | 3     | should see     | #course-listing .pagination | css_element |
+      | Next  | should see     | #course-listing .pagination | css_element |
     And I click on "2" "link" in the "#course-listing .pagination" "css_element"
     And a new page should have loaded since I started watching
     And I start watching to see if a new page loads
     And I should see the "Course categories and courses" management page
-    And I should see "Per page: 5" in the ".course-listing-actions" "css_element"
-    And I should see "Course 10" in the "#course-listing" "css_element"
-    And I should not see "Course 2" in the "#course-listing" "css_element"
-    And I should not see "Course 3" in the "#course-listing" "css_element"
-    And I should not see "Course 4" in the "#course-listing" "css_element"
-    And I should not see "Course 5" in the "#course-listing" "css_element"
+    And the following text assertions should hold:
+      | text        | assertion      | container               | selector    |
+      | Per page: 5 | should see     | .course-listing-actions | css_element |
+      | Course 10   | should see     | #course-listing         | css_element |
+      | Course 2    | should not see | #course-listing         | css_element |
+      | Course 3    | should not see | #course-listing         | css_element |
+      | Course 4    | should not see | #course-listing         | css_element |
+      | Course 5    | should not see | #course-listing         | css_element |
     And I should see course listing "Course 6" before "Course 7"
     And I should see course listing "Course 7" before "Course 8"
     And I should see course listing "Course 8" before "Course 9"
@@ -442,15 +452,17 @@ Feature: Course category management interface performs as expected
     And I should see the "Course categories and courses" management page
     And I should see "Per page: 5" in the ".course-listing-actions" "css_element"
     And I should see "Course 11"
-    And I should not see "Course 2" in the "#course-listing" "css_element"
-    And I should not see "Course 3" in the "#course-listing" "css_element"
-    And I should not see "Course 4" in the "#course-listing" "css_element"
-    And I should not see "Course 5" in the "#course-listing" "css_element"
-    And I should not see "Course 6" in the "#course-listing" "css_element"
-    And I should not see "Course 7" in the "#course-listing" "css_element"
-    And I should not see "Course 8" in the "#course-listing" "css_element"
-    And I should not see "Course 9" in the "#course-listing" "css_element"
-    And I should not see "Course 10" in the "#course-listing" "css_element"
+    And the following text assertions should hold:
+      | text      | assertion      | container       | selector    |
+      | Course 2  | should not see | #course-listing | css_element |
+      | Course 3  | should not see | #course-listing | css_element |
+      | Course 4  | should not see | #course-listing | css_element |
+      | Course 5  | should not see | #course-listing | css_element |
+      | Course 6  | should not see | #course-listing | css_element |
+      | Course 7  | should not see | #course-listing | css_element |
+      | Course 8  | should not see | #course-listing | css_element |
+      | Course 9  | should not see | #course-listing | css_element |
+      | Course 10 | should not see | #course-listing | css_element |
     And I should see course listing "Course 11" before "Course 12"
     And "#course-listing .pagination" "css_element" should exist
     And I should see "Showing courses 11 to 12 of 12 courses"
@@ -462,12 +474,14 @@ Feature: Course category management interface performs as expected
     And I click on "Prev" "link" in the "#course-listing .pagination" "css_element"
     And a new page should have loaded since I started watching
     And I should see the "Course categories and courses" management page
-    And I should see "Per page: 5" in the ".course-listing-actions" "css_element"
-    And I should see "Course 10" in the "#course-listing" "css_element"
-    And I should not see "Course 2" in the "#course-listing" "css_element"
-    And I should not see "Course 3" in the "#course-listing" "css_element"
-    And I should not see "Course 4" in the "#course-listing" "css_element"
-    And I should not see "Course 5" in the "#course-listing" "css_element"
+    And the following text assertions should hold:
+      | text        | assertion      | container               | selector    |
+      | Per page: 5 | should see     | .course-listing-actions | css_element |
+      | Course 10   | should see     | #course-listing         | css_element |
+      | Course 2    | should not see | #course-listing         | css_element |
+      | Course 3    | should not see | #course-listing         | css_element |
+      | Course 4    | should not see | #course-listing         | css_element |
+      | Course 5    | should not see | #course-listing         | css_element |
     And I should see course listing "Course 6" before "Course 7"
     And I should see course listing "Course 7" before "Course 8"
     And I should see course listing "Course 8" before "Course 9"
@@ -648,26 +662,30 @@ Feature: Course category management interface performs as expected
     And I go to the courses management page
     And I start watching to see if a new page loads
     And I should see the "Course categories and courses" management page
-    And I should see "Cat 1" in the "#course-category-listings ul" "css_element"
-    And I should see "Cat 2" in the "#course-category-listings ul" "css_element"
-    And I should not see "Cat 1-1" in the "#course-category-listings ul" "css_element"
-    And I should not see "Cat 1-2" in the "#course-category-listings ul" "css_element"
-    And I should not see "Cat 2-1" in the "#course-category-listings ul" "css_element"
+    And the following text assertions should hold:
+      | text    | assertion      | container                    | selector    |
+      | Cat 1   | should see     | #course-category-listings ul | css_element |
+      | Cat 2   | should see     | #course-category-listings ul | css_element |
+      | Cat 1-1 | should not see | #course-category-listings ul | css_element |
+      | Cat 1-2 | should not see | #course-category-listings ul | css_element |
+      | Cat 2-1 | should not see | #course-category-listings ul | css_element |
     And I click to expand category "CAT2" in the management interface
     And a new page should not have loaded since I started watching
     And I click to expand category "CAT7" in the management interface
     And a new page should not have loaded since I started watching
     And I click to expand category "CAT9" in the management interface
     And a new page should not have loaded since I started watching
-    And I should see "Cat 1" in the "#course-category-listings ul" "css_element"
-    And I should see "Cat 2" in the "#course-category-listings ul" "css_element"
-    And I should not see "Cat 1-1" in the "#course-category-listings ul" "css_element"
-    And I should not see "Cat 1-2" in the "#course-category-listings ul" "css_element"
-    And I should see "Cat 2-1" in the "#course-category-listings ul" "css_element"
-    And I should see "Cat 2-1-1" in the "#course-category-listings ul" "css_element"
-    And I should see "Cat 2-1-2" in the "#course-category-listings ul" "css_element"
-    And I should not see "Cat 2-1-1-1" in the "#course-category-listings ul" "css_element"
-    And I should see "Cat 2-1-2-1" in the "#course-category-listings ul" "css_element"
+    And the following text assertions should hold:
+      | text        | assertion      | container                    | selector    |
+      | Cat 1       | should see     | #course-category-listings ul | css_element |
+      | Cat 2       | should see     | #course-category-listings ul | css_element |
+      | Cat 1-1     | should not see | #course-category-listings ul | css_element |
+      | Cat 1-2     | should not see | #course-category-listings ul | css_element |
+      | Cat 2-1     | should see     | #course-category-listings ul | css_element |
+      | Cat 2-1-1   | should see     | #course-category-listings ul | css_element |
+      | Cat 2-1-2   | should see     | #course-category-listings ul | css_element |
+      | Cat 2-1-1-1 | should not see | #course-category-listings ul | css_element |
+      | Cat 2-1-2-1 | should see     | #course-category-listings ul | css_element |
     And I click on "Cat 1" category in the management category listing
     And a new page should have loaded since I started watching
     And I start watching to see if a new page loads
@@ -708,11 +726,13 @@ Feature: Course category management interface performs as expected
     And I go to the courses management page
     And I start watching to see if a new page loads
     And I should see the "Course categories and courses" management page
-    And I should see "Cat A (1)" in the "#course-category-listings ul" "css_element"
-    And I should see "Cat B (2)" in the "#course-category-listings ul" "css_element"
-    And I should not see "Cat C (1-1)" in the "#course-category-listings ul" "css_element"
-    And I should not see "Cat D (2-1)" in the "#course-category-listings ul" "css_element"
-    And I should not see "Cat E (2-1-1)" in the "#course-category-listings ul" "css_element"
+    And the following text assertions should hold:
+      | text          | assertion      | container                    | selector    |
+      | Cat A (1)     | should see     | #course-category-listings ul | css_element |
+      | Cat B (2)     | should see     | #course-category-listings ul | css_element |
+      | Cat C (1-1)   | should not see | #course-category-listings ul | css_element |
+      | Cat D (2-1)   | should not see | #course-category-listings ul | css_element |
+      | Cat E (2-1-1) | should not see | #course-category-listings ul | css_element |
     And I click to expand category "CAT1" in the management interface
     And I should see "Cat C (1-1)" in the "#course-category-listings ul" "css_element"
     And a new page should not have loaded since I started watching

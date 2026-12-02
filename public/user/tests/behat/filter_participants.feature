@@ -74,11 +74,13 @@ Feature: Course participants can be filtered
     And I set the field "type" in the "Filter 1" "fieldset" to "<filtertype>"
     And I set the field "Type or select..." in the "Filter 1" "fieldset" to "<filtervalue>"
     When I click on "Apply filters" "button"
-    Then I should see "<expected1>" in the "participants" "table"
-    And I should see "<expected2>" in the "participants" "table"
-    And I should see "<expected3>" in the "participants" "table"
-    And I should not see "<notexpected1>" in the "participants" "table"
-    And I should not see "<notexpected2>" in the "participants" "table"
+    Then the following text assertions should hold:
+      | text           | assertion      | container    | selector |
+      | <expected1>    | should see     | participants | table    |
+      | <expected2>    | should see     | participants | table    |
+      | <expected3>    | should see     | participants | table    |
+      | <notexpected1> | should not see | participants | table    |
+      | <notexpected2> | should not see | participants | table    |
     # Note the 'XX-IGNORE-XX' elements are for when there is less than 2 'not expected' items.
 
     Examples:
@@ -103,11 +105,13 @@ Feature: Course participants can be filtered
     And I set the field "type" in the "Filter 1" "fieldset" to "<filtertype>"
     And I set the field "Type or select..." in the "Filter 1" "fieldset" to "<filtervalue1>,<filtervalue2>"
     When I click on "Apply filters" "button"
-    Then I should see "<expected1>" in the "participants" "table"
-    And I should see "<expected2>" in the "participants" "table"
-    And I should see "<expected3>" in the "participants" "table"
-    And I should not see "<notexpected1>" in the "participants" "table"
-    And I should not see "<notexpected2>" in the "participants" "table"
+    Then the following text assertions should hold:
+      | text           | assertion      | container    | selector |
+      | <expected1>    | should see     | participants | table    |
+      | <expected2>    | should see     | participants | table    |
+      | <expected3>    | should see     | participants | table    |
+      | <notexpected1> | should not see | participants | table    |
+      | <notexpected2> | should not see | participants | table    |
     # Note the 'XX-IGNORE-XX' elements are for when there is less than 2 'not expected' items.
 
     Examples:
@@ -122,10 +126,12 @@ Feature: Course participants can be filtered
     And I set the field "type" in the "Filter 1" "fieldset" to "<filtertype>"
     And I set the field "Type or select..." in the "Filter 1" "fieldset" to "<filtervalue>"
     When I click on "Apply filters" "button"
-    Then I should see "<expected1>" in the "participants" "table"
-    And I should see "<expected2>" in the "participants" "table"
-    And I should not see "<notexpected1>" in the "participants" "table"
-    And I should not see "<notexpected2>" in the "participants" "table"
+    Then the following text assertions should hold:
+      | text           | assertion      | container    | selector |
+      | <expected1>    | should see     | participants | table    |
+      | <expected2>    | should see     | participants | table    |
+      | <notexpected1> | should not see | participants | table    |
+      | <notexpected2> | should not see | participants | table    |
     # Note the 'XX-IGNORE-XX' elements are for when there is less than 2 'not expected' items.
 
     Examples:
@@ -150,11 +156,13 @@ Feature: Course participants can be filtered
 
     When I am on the "Course 1" "enrolled users" page logged in as "student3"
 
-    Then I should see "Student 2" in the "participants" "table"
-    And I should see "Student 3" in the "participants" "table"
-    And I should see "Group 2" in the "Filter 1" "fieldset"
-    But I should not see "Student 1" in the "participants" "table"
-    And I should not see "Group 1" in the "Filter 1" "fieldset"
+    Then the following text assertions should hold:
+      | text      | assertion      | container    | selector |
+      | Student 2 | should see     | participants | table    |
+      | Student 3 | should see     | participants | table    |
+      | Group 2   | should see     | Filter 1     | fieldset |
+      | Student 1 | should not see | participants | table    |
+      | Group 1   | should not see | Filter 1     | fieldset |
 
     # Testing result of removing groups filter row.
     # Match any available user.
@@ -206,14 +214,16 @@ Feature: Course participants can be filtered
     # Match:
     #   Groups Any ["Group 1", "Group 2"].
 
-    Then I should see "Student 2" in the "participants" "table"
-    And I should see "Student 3" in the "participants" "table"
-    And I should not see "Student 1" in the "participants" "table"
-    And I should see "Group 1" in the "Filter 1" "fieldset"
-    And I should see "Group 2" in the "Filter 1" "fieldset"
-    And I should see "Student 2" in the "participants" "table"
-    And I should see "Student 3" in the "participants" "table"
-    And I should not see "Student 1" in the "participants" "table"
+    Then the following text assertions should hold:
+      | text      | assertion      | container    | selector |
+      | Student 2 | should see     | participants | table    |
+      | Student 3 | should see     | participants | table    |
+      | Student 1 | should not see | participants | table    |
+      | Group 1   | should see     | Filter 1     | fieldset |
+      | Group 2   | should see     | Filter 1     | fieldset |
+      | Student 2 | should see     | participants | table    |
+      | Student 3 | should see     | participants | table    |
+      | Student 1 | should not see | participants | table    |
 
     # Testing result of removing groups filter row.
     # Match any available user.
@@ -238,9 +248,11 @@ Feature: Course participants can be filtered
     And I set the field "Type or select..." in the "Filter 1" "fieldset" to "Group 1"
 
     And I click on "Apply filters" "button"
-    And I should see "Student 2" in the "participants" "table"
-    But I should not see "Student 1" in the "participants" "table"
-    And I should not see "Student 3" in the "participants" "table"
+    And the following text assertions should hold:
+      | text      | assertion      | container    | selector |
+      | Student 2 | should see     | participants | table    |
+      | Student 1 | should not see | participants | table    |
+      | Student 3 | should not see | participants | table    |
 
     # Testing result of removing groups filter by clearing all filters.
     # Match any available user.
@@ -322,11 +334,13 @@ Feature: Course participants can be filtered
 
     And I click on "Apply filters" "button"
 
-    Then I should see "Student 1" in the "participants" "table"
-    And I should see "Student 3" in the "participants" "table"
-    But I should not see "Student 2" in the "participants" "table"
-    And I should not see "Student 4" in the "participants" "table"
-    And I should not see "Patricia Pea" in the "participants" "table"
+    Then the following text assertions should hold:
+      | text         | assertion      | container    | selector |
+      | Student 1    | should see     | participants | table    |
+      | Student 3    | should see     | participants | table    |
+      | Student 2    | should not see | participants | table    |
+      | Student 4    | should not see | participants | table    |
+      | Patricia Pea | should not see | participants | table    |
 
     # Match Any:
     #   Roles All ["Student"]; and
@@ -347,11 +361,13 @@ Feature: Course participants can be filtered
     And I set the field "Type or select..." in the "Filter 4" "fieldset" to "Group 2"
     And I click on "Apply filters" "button"
 
-    Then I should see "Student 3" in the "participants" "table"
-    But I should not see "Patricia Pea" in the "participants" "table"
-    And I should not see "Student 1" in the "participants" "table"
-    And I should not see "Student 2" in the "participants" "table"
-    And I should not see "Student 4" in the "participants" "table"
+    Then the following text assertions should hold:
+      | text         | assertion      | container    | selector |
+      | Student 3    | should see     | participants | table    |
+      | Patricia Pea | should not see | participants | table    |
+      | Student 1    | should not see | participants | table    |
+      | Student 2    | should not see | participants | table    |
+      | Student 4    | should not see | participants | table    |
 
     # Change the active status filter to inactive.
     # Match Any:
@@ -365,11 +381,13 @@ Feature: Course participants can be filtered
     And I set the field "Type or select..." in the "Filter 2" "fieldset" to "Inactive"
     And I click on "Apply filters" "button"
 
-    Then I should see "Student 2" in the "participants" "table"
-    But I should not see "Student 4" in the "participants" "table"
-    And I should not see "Student 1" in the "participants" "table"
-    And I should not see "Student 3" in the "participants" "table"
-    And I should not see "Patricia Pea" in the "participants" "table"
+    Then the following text assertions should hold:
+      | text         | assertion      | container    | selector |
+      | Student 2    | should see     | participants | table    |
+      | Student 4    | should not see | participants | table    |
+      | Student 1    | should not see | participants | table    |
+      | Student 3    | should not see | participants | table    |
+      | Patricia Pea | should not see | participants | table    |
 
     # Set both statuses (match any).
     # Match Any:
@@ -382,10 +400,12 @@ Feature: Course participants can be filtered
     And I set the field "Type or select..." in the "Filter 2" "fieldset" to "Active,Inactive"
     And I click on "Apply filters" "button"
 
-    Then I should see "Student 2" in the "participants" "table"
-    And I should see "Student 3" in the "participants" "table"
-    But I should not see "Student 1" in the "participants" "table"
-    And I should not see "Student 4" in the "participants" "table"
+    Then the following text assertions should hold:
+      | text      | assertion      | container    | selector |
+      | Student 2 | should see     | participants | table    |
+      | Student 3 | should see     | participants | table    |
+      | Student 1 | should not see | participants | table    |
+      | Student 4 | should not see | participants | table    |
 
     # Set both statuses (match all).
     # Match Any:
@@ -423,11 +443,13 @@ Feature: Course participants can be filtered
     And I set the field "Match" to "Any"
     And I click on "Apply filters" "button"
 
-    Then I should see "Student 1" in the "participants" "table"
-    And I should see "Patricia Pea" in the "participants" "table"
-    And I should see "Student 3" in the "participants" "table"
-    But I should not see "Student 2" in the "participants" "table"
-    And I should not see "Student 4" in the "participants" "table"
+    Then the following text assertions should hold:
+      | text         | assertion      | container    | selector |
+      | Student 1    | should see     | participants | table    |
+      | Patricia Pea | should see     | participants | table    |
+      | Student 3    | should see     | participants | table    |
+      | Student 2    | should not see | participants | table    |
+      | Student 4    | should not see | participants | table    |
 
     # Match Any:
     #   Roles All ["Teacher"] and
@@ -437,11 +459,13 @@ Feature: Course participants can be filtered
     When I set the field "Match" in the "Filter 2" "fieldset" to "None"
     And I click on "Apply filters" "button"
 
-    Then I should see "Student 2" in the "participants" "table"
-    And I should see "Student 4" in the "participants" "table"
-    And I should see "Patricia Pea" in the "participants" "table"
-    But I should not see "Student 1" in the "participants" "table"
-    And I should not see "Student 3" in the "participants" "table"
+    Then the following text assertions should hold:
+      | text         | assertion      | container    | selector |
+      | Student 2    | should see     | participants | table    |
+      | Student 4    | should see     | participants | table    |
+      | Patricia Pea | should see     | participants | table    |
+      | Student 1    | should not see | participants | table    |
+      | Student 3    | should not see | participants | table    |
 
     # Add a keyword filter.
     # Match Any:
@@ -457,11 +481,13 @@ Feature: Course participants can be filtered
 
     And I click on "Apply filters" "button"
 
-    Then I should see "Student 2" in the "participants" "table"
-    And I should see "Student 4" in the "participants" "table"
-    And I should see "Patricia Pea" in the "participants" "table"
-    But I should not see "Student 1" in the "participants" "table"
-    And I should not see "Student 3" in the "participants" "table"
+    Then the following text assertions should hold:
+      | text         | assertion      | container    | selector |
+      | Student 2    | should see     | participants | table    |
+      | Student 4    | should see     | participants | table    |
+      | Patricia Pea | should see     | participants | table    |
+      | Student 1    | should not see | participants | table    |
+      | Student 3    | should not see | participants | table    |
 
   @javascript
   Scenario: Multiple filters applied (None filterset match type)
@@ -486,11 +512,13 @@ Feature: Course participants can be filtered
     And I set the field "Match" to "None"
     And I click on "Apply filters" "button"
 
-    Then I should see "Student 2" in the "participants" "table"
-    And I should see "Student 4" in the "participants" "table"
-    But I should not see "Student 1" in the "participants" "table"
-    And I should not see "Student 3" in the "participants" "table"
-    And I should not see "Patricia Pea" in the "participants" "table"
+    Then the following text assertions should hold:
+      | text         | assertion      | container    | selector |
+      | Student 2    | should see     | participants | table    |
+      | Student 4    | should see     | participants | table    |
+      | Student 1    | should not see | participants | table    |
+      | Student 3    | should not see | participants | table    |
+      | Patricia Pea | should not see | participants | table    |
 
     # Match None:
     #   Roles All ["Teacher"] and
@@ -498,11 +526,13 @@ Feature: Course participants can be filtered
     # Set the Status to "None ["Active"]
     When I set the field "Match" in the "Filter 2" "fieldset" to "None"
     And I click on "Apply filters" "button"
-    Then I should see "Student 1" in the "participants" "table"
-    And I should see "Student 3" in the "participants" "table"
-    But I should not see "Student 2" in the "participants" "table"
-    And I should not see "Student 4" in the "participants" "table"
-    And I should not see "Patricia Pea" in the "participants" "table"
+    Then the following text assertions should hold:
+      | text         | assertion      | container    | selector |
+      | Student 1    | should see     | participants | table    |
+      | Student 3    | should see     | participants | table    |
+      | Student 2    | should not see | participants | table    |
+      | Student 4    | should not see | participants | table    |
+      | Patricia Pea | should not see | participants | table    |
 
     # Match None:
     #   Roles All ["Teacher"] and
@@ -515,11 +545,13 @@ Feature: Course participants can be filtered
     And I set the field "Type..." in the "Filter 3" "fieldset" to "3@"
 
     When I click on "Apply filters" "button"
-    Then I should see "Student 1" in the "participants" "table"
-    And I should not see "Student 2" in the "participants" "table"
-    And I should not see "Student 3" in the "participants" "table"
-    And I should not see "Student 4" in the "participants" "table"
-    And I should not see "Patricia Pea" in the "participants" "table"
+    Then the following text assertions should hold:
+      | text         | assertion      | container    | selector |
+      | Student 1    | should see     | participants | table    |
+      | Student 2    | should not see | participants | table    |
+      | Student 3    | should not see | participants | table    |
+      | Student 4    | should not see | participants | table    |
+      | Patricia Pea | should not see | participants | table    |
 
     # Match None:
     #   Roles All ["Teacher"] and
@@ -530,11 +562,13 @@ Feature: Course participants can be filtered
     When I set the field "Match" in the "Filter 3" "fieldset" to "None"
     And I click on "Apply filters" "button"
 
-    Then I should see "Student 3" in the "participants" "table"
-    But I should not see "Student 1" in the "participants" "table"
-    And I should not see "Student 2" in the "participants" "table"
-    And I should not see "Student 4" in the "participants" "table"
-    And I should not see "Patricia Pea" in the "participants" "table"
+    Then the following text assertions should hold:
+      | text         | assertion      | container    | selector |
+      | Student 3    | should see     | participants | table    |
+      | Student 1    | should not see | participants | table    |
+      | Student 2    | should not see | participants | table    |
+      | Student 4    | should not see | participants | table    |
+      | Patricia Pea | should not see | participants | table    |
 
   @javascript
   Scenario: Filter match by one or more keywords and modified match types
@@ -561,22 +595,26 @@ Feature: Course participants can be filtered
     When I set the field "Match" in the "Filter 1" "fieldset" to "All"
     And I click on "Apply filters" "button"
 
-    Then I should see "Student 1" in the "participants" "table"
-    And I should see "Patricia Pea" in the "participants" "table"
-    But I should not see "Student 2" in the "participants" "table"
-    And I should not see "Student 3" in the "participants" "table"
-    And I should not see "Student 4" in the "participants" "table"
+    Then the following text assertions should hold:
+      | text         | assertion      | container    | selector |
+      | Student 1    | should see     | participants | table    |
+      | Patricia Pea | should see     | participants | table    |
+      | Student 2    | should not see | participants | table    |
+      | Student 3    | should not see | participants | table    |
+      | Student 4    | should not see | participants | table    |
 
     # Match:
     #   Keyword None ["1@example"].
     When I set the field "Match" in the "Filter 1" "fieldset" to "None"
     And I click on "Apply filters" "button"
 
-    Then I should see "Student 2" in the "participants" "table"
-    And I should see "Student 3" in the "participants" "table"
-    And I should see "Student 4" in the "participants" "table"
-    But I should not see "Student 1" in the "participants" "table"
-    And I should not see "Patricia Pea" in the "participants" "table"
+    Then the following text assertions should hold:
+      | text         | assertion      | container    | selector |
+      | Student 2    | should see     | participants | table    |
+      | Student 3    | should see     | participants | table    |
+      | Student 4    | should see     | participants | table    |
+      | Student 1    | should not see | participants | table    |
+      | Patricia Pea | should not see | participants | table    |
 
     # Set two keyword values.
     # Match:
@@ -584,11 +622,13 @@ Feature: Course participants can be filtered
     When I set the field "Type..." to "1@example, moodle"
     And I click on "Apply filters" "button"
 
-    Then I should see "Student 2" in the "participants" "table"
-    And I should see "Student 3" in the "participants" "table"
-    But I should not see "Student 1" in the "participants" "table"
-    And I should not see "Patricia Pea" in the "participants" "table"
-    And I should not see "Student 4" in the "participants" "table"
+    Then the following text assertions should hold:
+      | text         | assertion      | container    | selector |
+      | Student 2    | should see     | participants | table    |
+      | Student 3    | should see     | participants | table    |
+      | Student 1    | should not see | participants | table    |
+      | Patricia Pea | should not see | participants | table    |
+      | Student 4    | should not see | participants | table    |
 
     # Set two keyword values.
     # Match:
@@ -596,11 +636,13 @@ Feature: Course participants can be filtered
     When I set the field "Match" in the "Filter 1" "fieldset" to "Any"
     And I click on "Apply filters" "button"
 
-    Then I should see "Student 1" in the "participants" "table"
-    And I should see "Patricia Pea" in the "participants" "table"
-    And I should see "Student 4" in the "participants" "table"
-    But I should not see "Student 2" in the "participants" "table"
-    And I should not see "Student 3" in the "participants" "table"
+    Then the following text assertions should hold:
+      | text         | assertion      | container    | selector |
+      | Student 1    | should see     | participants | table    |
+      | Patricia Pea | should see     | participants | table    |
+      | Student 4    | should see     | participants | table    |
+      | Student 2    | should not see | participants | table    |
+      | Student 3    | should not see | participants | table    |
 
     # Match:
     #   Keyword All ["1@example", "moodle"].
@@ -657,9 +699,11 @@ Feature: Course participants can be filtered
   @javascript
   Scenario: Rendering filter options for students who have limited privileges
     Given I am on the "C2" "enrolled users" page logged in as "student1"
-    Then I should see "Roles" in the "type" "field"
-    But I should not see "Status" in the "type" "field"
-    And I should not see "Enrolment methods" in the "type" "field"
+    Then the following text assertions should hold:
+      | text              | assertion      | container | selector |
+      | Roles             | should see     | type      | field    |
+      | Status            | should not see | type      | field    |
+      | Enrolment methods | should not see | type      | field    |
 
   @javascript
   Scenario: Filter by user identity fields
@@ -676,9 +720,11 @@ Feature: Course participants can be filtered
     And I set the field "Type..." in the "Filter 1" "fieldset" to "student1@example.com"
     And I click on "Apply filters" "button"
 
-    Then I should see "Student 1" in the "participants" "table"
-    But I should not see "Student 2" in the "participants" "table"
-    And I should not see "Patricia Pea" in the "participants" "table"
+    Then the following text assertions should hold:
+      | text         | assertion      | container    | selector |
+      | Student 1    | should see     | participants | table    |
+      | Student 2    | should not see | participants | table    |
+      | Patricia Pea | should not see | participants | table    |
 
     # Search by idnumber (only).
     # Match:
@@ -752,11 +798,13 @@ Feature: Course participants can be filtered
     And I set the field "Type..." in the "Filter 1" "fieldset" to "@example."
     And I click on "Apply filters" "button"
 
-    Then I should see "Student 2" in the "participants" "table"
-    And I should see "Patricia Pea" in the "participants" "table"
-    But I should not see "Student 1" in the "participants" "table"
-    And I should not see "Student 3" in the "participants" "table"
-    And I should not see "Student 4" in the "participants" "table"
+    Then the following text assertions should hold:
+      | text         | assertion      | container    | selector |
+      | Student 2    | should see     | participants | table    |
+      | Patricia Pea | should see     | participants | table    |
+      | Student 1    | should not see | participants | table    |
+      | Student 3    | should not see | participants | table    |
+      | Student 4    | should not see | participants | table    |
 
     # Search for other fields - should only see own results.
 
@@ -824,11 +872,13 @@ Feature: Course participants can be filtered
     And I set the field "Match" to "All"
     And I click on "Apply filters" "button"
 
-    Then I should see "Student 1" in the "participants" "table"
-    And I should see "Student 2" in the "participants" "table"
-    And I should see "Student 3" in the "participants" "table"
-    But I should not see "Student 4" in the "participants" "table"
-    And I should not see "Patricia Pea" in the "participants" "table"
+    Then the following text assertions should hold:
+      | text         | assertion      | container    | selector |
+      | Student 1    | should see     | participants | table    |
+      | Student 2    | should see     | participants | table    |
+      | Student 3    | should see     | participants | table    |
+      | Student 4    | should not see | participants | table    |
+      | Patricia Pea | should not see | participants | table    |
 
     # Match:
     #   Keyword Any ["@example.com"].
@@ -861,11 +911,13 @@ Feature: Course participants can be filtered
     And I set the field "Match" to "All"
     And I click on "Apply filters" "button"
 
-    Then I should see "Student 1" in the "participants" "table"
-    And I should see "Student 2" in the "participants" "table"
-    And I should see "Student 3" in the "participants" "table"
-    But I should not see "Student 4" in the "participants" "table"
-    And I should not see "Patricia Pea" in the "participants" "table"
+    Then the following text assertions should hold:
+      | text         | assertion      | container    | selector |
+      | Student 1    | should see     | participants | table    |
+      | Student 2    | should see     | participants | table    |
+      | Student 3    | should see     | participants | table    |
+      | Student 4    | should not see | participants | table    |
+      | Patricia Pea | should not see | participants | table    |
 
     # Match Any.
     When I click on "Clear filters" "button"
@@ -897,21 +949,25 @@ Feature: Course participants can be filtered
     And I set the field "Match" to "None"
     And I click on "Apply filters" "button"
 
-    Then I should see "Patricia Pea" in the "participants" "table"
-    But I should not see "Student 1" in the "participants" "table"
-    And I should not see "Student 2" in the "participants" "table"
-    And I should not see "Student 3" in the "participants" "table"
-    And I should not see "Student 4" in the "participants" "table"
+    Then the following text assertions should hold:
+      | text         | assertion      | container    | selector |
+      | Patricia Pea | should see     | participants | table    |
+      | Student 1    | should not see | participants | table    |
+      | Student 2    | should not see | participants | table    |
+      | Student 3    | should not see | participants | table    |
+      | Student 4    | should not see | participants | table    |
 
     # Match:
     #   Keyword Any ["@example.com"].
     # When removing the pen-ultimate filter, the filterset match type is removed too.
     When I click on "Remove filter row" "button" in the "Filter 2" "fieldset"
-    Then I should see "Student 1" in the "participants" "table"
-    And I should see "Student 2" in the "participants" "table"
-    And I should see "Student 3" in the "participants" "table"
-    But I should not see "Student 4" in the "participants" "table"
-    And I should not see "Patricia Pea" in the "participants" "table"
+    Then the following text assertions should hold:
+      | text         | assertion      | container    | selector |
+      | Student 1    | should see     | participants | table    |
+      | Student 2    | should see     | participants | table    |
+      | Student 3    | should see     | participants | table    |
+      | Student 4    | should not see | participants | table    |
+      | Patricia Pea | should not see | participants | table    |
 
     # Match Any:
     #   Keyword Any ["@example.com"]; and
@@ -924,11 +980,13 @@ Feature: Course participants can be filtered
     And I set the field "Type or select..." in the "Filter 2" "fieldset" to "Student"
     And I click on "Apply filters" "button"
 
-    Then I should see "Student 1" in the "participants" "table"
-    And I should see "Student 2" in the "participants" "table"
-    And I should see "Student 3" in the "participants" "table"
-    And I should not see "Student 4" in the "participants" "table"
-    But I should not see "Patricia Pea" in the "participants" "table"
+    Then the following text assertions should hold:
+      | text         | assertion      | container    | selector |
+      | Student 1    | should see     | participants | table    |
+      | Student 2    | should see     | participants | table    |
+      | Student 3    | should see     | participants | table    |
+      | Student 4    | should not see | participants | table    |
+      | Patricia Pea | should not see | participants | table    |
 
   @javascript
   Scenario: Filter users by first initial
@@ -942,11 +1000,13 @@ Feature: Course participants can be filtered
     And I should see "Trendy Learnson" in the "participants" "table"
     And I should see "Patricia Pea" in the "participants" "table"
     When I click on "T" "link" in the ".firstinitial" "css_element"
-    Then I should see "Trendy Learnson" in the "participants" "table"
-    But I should not see "Patricia Pea" in the "participants" "table"
-    And I should not see "Student 1" in the "participants" "table"
-    And I should not see "Student 2" in the "participants" "table"
-    And I should not see "Student 3" in the "participants" "table"
+    Then the following text assertions should hold:
+      | text            | assertion      | container    | selector |
+      | Trendy Learnson | should see     | participants | table    |
+      | Patricia Pea    | should not see | participants | table    |
+      | Student 1       | should not see | participants | table    |
+      | Student 2       | should not see | participants | table    |
+      | Student 3       | should not see | participants | table    |
 
   @javascript
   Scenario: Filter users by last initial
@@ -960,11 +1020,13 @@ Feature: Course participants can be filtered
     And I should see "Trendy Learnson" in the "participants" "table"
     And I should see "Patricia Pea" in the "participants" "table"
     When I click on "L" "link" in the ".lastinitial" "css_element"
-    Then I should see "Trendy Learnson" in the "participants" "table"
-    But I should not see "Student 1" in the "participants" "table"
-    And I should not see "Student 2" in the "participants" "table"
-    And I should not see "Student 3" in the "participants" "table"
-    And I should not see "Patricia Pea" in the "participants" "table"
+    Then the following text assertions should hold:
+      | text            | assertion      | container    | selector |
+      | Trendy Learnson | should see     | participants | table    |
+      | Student 1       | should not see | participants | table    |
+      | Student 2       | should not see | participants | table    |
+      | Student 3       | should not see | participants | table    |
+      | Patricia Pea    | should not see | participants | table    |
 
   @javascript
   Scenario: Filter users by first and last initials
@@ -980,11 +1042,13 @@ Feature: Course participants can be filtered
     And I should see "Patricia Pea" in the "participants" "table"
     When I click on "T" "link" in the ".firstinitial" "css_element"
     And I click on "L" "link" in the ".lastinitial" "css_element"
-    Then I should see "Trendy Learnson" in the "participants" "table"
-    But I should not see "Student 1" in the "participants" "table"
-    And I should not see "Student 2" in the "participants" "table"
-    And I should not see "Student 3" in the "participants" "table"
-    And I should not see "Patricia Pea" in the "participants" "table"
+    Then the following text assertions should hold:
+      | text            | assertion      | container    | selector |
+      | Trendy Learnson | should see     | participants | table    |
+      | Student 1       | should not see | participants | table    |
+      | Student 2       | should not see | participants | table    |
+      | Student 3       | should not see | participants | table    |
+      | Patricia Pea    | should not see | participants | table    |
 
   @javascript
   Scenario: Initials filtering is always applied in addition to any other filtering
@@ -1006,11 +1070,13 @@ Feature: Course participants can be filtered
 
     # Last initial "T".
     And I click on "T" "link" in the ".firstinitial" "css_element"
-    Then I should see "Trendy Learnson" in the "participants" "table"
-    But I should not see "Student 1" in the "participants" "table"
-    And I should not see "Student 2" in the "participants" "table"
-    And I should not see "Student 3" in the "participants" "table"
-    And I should not see "Patricia Pea" in the "participants" "table"
+    Then the following text assertions should hold:
+      | text            | assertion      | container    | selector |
+      | Trendy Learnson | should see     | participants | table    |
+      | Student 1       | should not see | participants | table    |
+      | Student 2       | should not see | participants | table    |
+      | Student 3       | should not see | participants | table    |
+      | Patricia Pea    | should not see | participants | table    |
 
   @javascript
   Scenario: Filtering works correctly with custom profile fields

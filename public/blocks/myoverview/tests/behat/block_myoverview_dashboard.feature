@@ -54,11 +54,13 @@ Feature: The my overview block allows users to easily access their courses
     Given I am on the "My courses" page logged in as "student1"
     And I click on "All" "button" in the "Course overview" "block"
     When I click on "In progress" "link" in the "Course overview" "block"
-    Then I should see "Course 2" in the "Course overview" "block"
-    Then I should see "Course 3" in the "Course overview" "block"
-    Then I should see "Course 4" in the "Course overview" "block"
-    And I should not see "Course 1" in the "Course overview" "block"
-    And I should not see "Course 5" in the "Course overview" "block"
+    Then the following text assertions should hold:
+      | text     | assertion      | container       | selector |
+      | Course 2 | should see     | Course overview | block    |
+      | Course 3 | should see     | Course overview | block    |
+      | Course 4 | should see     | Course overview | block    |
+      | Course 1 | should not see | Course overview | block    |
+      | Course 5 | should not see | Course overview | block    |
 
   @accessibility
   Scenario: View all (except removed) courses
@@ -329,9 +331,11 @@ Feature: The my overview block allows users to easily access their courses
 
   Scenario: Users with no permissions do not see any persistent CTA on the dashboard when enrolled in a course
     When I am on the "Homepage" page logged in as "student1"
-    Then I should not see "Create course" in the "Course overview" "block"
-    And I should not see "Manage courses" in the "Course overview" "block"
-    And I should not see "Request a course" in the "Course overview" "block"
+    Then the following text assertions should hold:
+      | text             | assertion      | container       | selector |
+      | Create course    | should not see | Course overview | block    |
+      | Manage courses   | should not see | Course overview | block    |
+      | Request a course | should not see | Course overview | block    |
 
   Scenario: Users with permissions to create and manage courses see persistent CTA when the block is in the drawer
     Given the following "blocks" exist:
