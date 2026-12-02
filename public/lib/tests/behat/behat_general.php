@@ -37,6 +37,8 @@ use Facebook\WebDriver\Exception\NoSuchElementException;
 use Facebook\WebDriver\Exception\StaleElementReferenceException;
 use Facebook\WebDriver\WebDriverAlert;
 use Facebook\WebDriver\WebDriverExpectedCondition;
+use Moodle\BehatExtension\Context\AssertionWait;
+use Moodle\BehatExtension\Context\ReadOnlyStep;
 
 /**
  * Cross component steps definitions.
@@ -760,6 +762,7 @@ class behat_general extends behat_base {
      * @throws ExpectationException
      * @param string $text
      */
+    #[ReadOnlyStep]
     public function assert_page_contains_text($text) {
 
         // Looking for all the matching nodes without any other descendant matching the
@@ -814,6 +817,7 @@ class behat_general extends behat_base {
      * @throws ExpectationException
      * @param string $text
      */
+    #[ReadOnlyStep]
     public function assert_page_not_contains_text($text) {
 
         // Looking for all the matching nodes without any other descendant matching the
@@ -826,7 +830,8 @@ class behat_general extends behat_base {
         // Waiting less than self::get_timeout() as we already waited for the DOM to be ready and
         // all JS to be executed.
         try {
-            $nodes = $this->find_all('xpath', $xpath, false, false, self::get_reduced_timeout());
+            $timeout = AssertionWait::get_timeout($this->getSession(), self::get_reduced_timeout());
+            $nodes = $this->find_all('xpath', $xpath, false, false, $timeout);
         } catch (ElementNotFoundException $e) {
             // All ok.
             return;
@@ -883,6 +888,7 @@ class behat_general extends behat_base {
      * @param string $element Element we look in.
      * @param string $selectortype The type of element where we are looking in.
      */
+    #[ReadOnlyStep]
     public function assert_element_contains_text($text, $element, $selectortype) {
 
         // Getting the container where the text should be found.
@@ -944,6 +950,7 @@ class behat_general extends behat_base {
      * @param string $element Element we look in.
      * @param string $selectortype The type of element where we are looking in.
      */
+    #[ReadOnlyStep]
     public function assert_element_not_contains_text($text, $element, $selectortype) {
 
         // Getting the container where the text should be found.
@@ -958,7 +965,8 @@ class behat_general extends behat_base {
         // We should wait a while to ensure that the page is not still loading elements.
         // Giving preference to the reliability of the results rather than to the performance.
         try {
-            $nodes = $this->find_all('xpath', $xpath, false, $container, self::get_reduced_timeout());
+            $timeout = AssertionWait::get_timeout($this->getSession(), self::get_reduced_timeout());
+            $nodes = $this->find_all('xpath', $xpath, false, $container, $timeout);
         } catch (ElementNotFoundException $e) {
             // All ok.
             return;

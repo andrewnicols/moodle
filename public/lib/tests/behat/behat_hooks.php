@@ -29,6 +29,8 @@
 
 require_once(__DIR__ . '/../../behat/behat_base.php');
 
+use Moodle\BehatExtension\Context\AssertionWait;
+
 use Behat\Testwork\Hook\Scope\BeforeSuiteScope,
     Behat\Testwork\Hook\Scope\AfterSuiteScope,
     Behat\Behat\Hook\Scope\BeforeFeatureScope,
@@ -395,6 +397,8 @@ EOF;
      */
     public function before_scenario_hook(BeforeScenarioScope $scope) {
         global $DB;
+
+        AssertionWait::reset();
         if (self::$currentscenarioexception) {
             // A BeforeScenario hook triggered an exception and marked this test as failed.
             // Skip this hook as it will likely fail.

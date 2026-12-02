@@ -34,6 +34,7 @@ use Facebook\WebDriver\Exception\NoSuchWindowException;
 use Facebook\WebDriver\Exception\ScriptTimeoutException;
 use Facebook\WebDriver\WebDriverBy;
 use Facebook\WebDriver\WebDriverElement;
+use Moodle\BehatExtension\Context\AssertionWait;
 
 // phpcs:disable moodle.Files.MoodleInternal.MoodleInternalGlobalState
 // NOTE: no MOODLE_INTERNAL test here, this file may be required by behat before including /config.php.
@@ -79,7 +80,7 @@ trait behat_session_trait {
      * @param mixed $locator It depends on the $selector, can be the xpath, a name, a css locator...
      * @param Exception $exception Otherwise we throw exception with generic info
      * @param NodeElement $node Spins around certain DOM node instead of the whole page
-     * @param int $timeout Forces a specific time out (in seconds).
+     * @param int|float $timeout Forces a specific time out (in seconds).
      * @return NodeElement
      */
     protected function find($selector, $locator, $exception = false, $node = false, $timeout = false) {
@@ -103,7 +104,7 @@ trait behat_session_trait {
      * @param mixed $locator It depends on the $selector, can be the xpath, a name, a css locator...
      * @param Exception $exception Otherwise we throw expcetion with generic info
      * @param NodeElement $container Restrict the search to just children of the specified container
-     * @param int $timeout Forces a specific time out (in seconds). If 0 is provided the default timeout will be applied.
+     * @param int|float $timeout Forces a specific timeout in seconds. Use 0 for a single non-waiting lookup.
      * @return array NodeElements list
      */
     protected function find_all($selector, $locator, $exception = false, $container = false, $timeout = false) {
@@ -150,6 +151,14 @@ trait behat_session_trait {
             'locator' => $locator,
             'container' => $container,
         ] = $this->normalise_selector($selector, $locator, $container ?: $this->getSession()->getPage());
+
+        if ($timeout <= 0) {
+            $items = $container->findAll($selector, $locator);
+            if (!$items) {
+                throw $exception;
+            }
+            return $items;
+        }
 
         // Waits for the node to appear if it exists, otherwise will timeout and throw the provided exception.
         return $this->spin(
@@ -356,7 +365,7 @@ trait behat_session_trait {
      * @throws Exception If it timeouts without receiving something != false from the closure
      * @param callable $lambda The function to execute or an array passed to call_user_func (maps to a class method)
      * @param mixed $args Arguments to pass to the closure
-     * @param int $timeout Timeout in seconds
+     * @param int|float $timeout Timeout in seconds
      * @param Exception $exception The exception to throw in case it time outs.
      * @param bool $microsleep If set to true it'll sleep micro seconds rather than seconds.
      * @return mixed The value returned by the closure
@@ -895,6 +904,8 @@ EOF;
             if ($pending === '') {
                 return true;
             }
+
+            AssertionWait::reset($session);
 
             // 0.1 seconds.
             usleep(100000);

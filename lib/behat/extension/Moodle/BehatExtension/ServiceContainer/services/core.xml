@@ -11,6 +11,10 @@
     </parameters>
 
     <services>
+        <service id="moodle.context.assertion_wait" class="Moodle\BehatExtension\Context\AssertionWait">
+            <tag name="call.call_filter" />
+        </service>
+
         <!-- Moodle context initializer -->
         <service id="moodle.context.initializer" class="%moodle.context.initializer.class%">
             <argument>%behat.moodle.parameters%</argument>
