@@ -250,7 +250,7 @@ Feature: Course participants can be filtered
     And I should see "Student 3" in the "participants" "table"
     But I should not see "Student 1" in the "participants" "table"
 
-  @javascript
+  @javascript @profile_grouped_text_assertions
   Scenario: Filter users who have no role in a course
     Given I am on the "C1" "enrolled users" page logged in as "patricia"
 
@@ -277,7 +277,7 @@ Feature: Course participants can be filtered
       | Student 4    | should not see | participants | table    |
       | Patricia Pea | should not see | participants | table    |
 
-  @javascript
+  @javascript @profile_grouped_text_assertions
   Scenario: Filter users who have not accessed a course
     Given I am on the "C1" "Enrolled users" page logged in as "patricia"
     When I set the field "type" in the "Filter 1" "fieldset" to "Inactive for more than"

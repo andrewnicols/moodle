@@ -45,6 +45,7 @@ Feature: The timeline block allows users to search for upcoming activities
     When I set the field "Search" in the "Timeline" "block" to "Fake example"
     Then I should see "No activities require action" in the "Timeline" "block"
 
+  @profile_grouped_text_assertions
   Scenario: Search for Course name
     Given I log in as "student1"
     And I click on "Filter timeline by date" "button" in the "Timeline" "block"
@@ -68,6 +69,7 @@ Feature: The timeline block allows users to search for upcoming activities
     When I set the field "Search" in the "Timeline" "block" to "Course advanced"
     Then I should see "Assign with advanced name" in the "Timeline" "block"
 
+  @profile_grouped_text_assertions
   Scenario: Search for Activity name
     Given I log in as "student1"
     And I click on "Filter timeline by date" "button" in the "Timeline" "block"

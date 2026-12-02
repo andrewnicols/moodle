@@ -1,4 +1,4 @@
-@core @core_admin @core_reportbuilder
+@core @core_admin @core_reportbuilder @profile_grouped_text_assertions
 Feature: An administrator can filter user accounts by role, cohort and other profile fields
   In order to find the user accounts I am looking for
   As an admin
