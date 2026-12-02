@@ -50,14 +50,16 @@ Feature: The timeline block allows users to search for upcoming activities
     And I click on "Filter timeline by date" "button" in the "Timeline" "block"
     And I click on "All" "link" in the "Timeline" "block"
     When I set the field "Search" in the "Timeline" "block" to "Course 1"
-    Then I should see "Test choice 2" in the "Timeline" "block"
-    And I should see "Test choice 5" in the "Timeline" "block"
-    And I should see "Test feedback 2" in the "Timeline" "block"
-    And I should not see "Test choice 1" in the "Timeline" "block"
-    And I should not see "Test choice 3" in the "Timeline" "block"
-    And I should not see "Test choice 4" in the "Timeline" "block"
-    And I should not see "Test feedback 1" in the "Timeline" "block"
-    And I should not see "Test feedback 3" in the "Timeline" "block"
+    Then the following text assertions should hold:
+      | text            | assertion      | container | selector |
+      | Test choice 2   | should see     | Timeline  | block    |
+      | Test choice 5   | should see     | Timeline  | block    |
+      | Test feedback 2 | should see     | Timeline  | block    |
+      | Test choice 1   | should not see | Timeline  | block    |
+      | Test choice 3   | should not see | Timeline  | block    |
+      | Test choice 4   | should not see | Timeline  | block    |
+      | Test feedback 1 | should not see | Timeline  | block    |
+      | Test feedback 3 | should not see | Timeline  | block    |
 
   Scenario: Search for Course name - Advanced
     Given I log in as "student1"
@@ -72,15 +74,17 @@ Feature: The timeline block allows users to search for upcoming activities
     And I click on "All" "link" in the "Timeline" "block"
     When I set the field "Search" in the "Timeline" "block" to "Test choice 1"
     And I wait until "Test choice 2" "text" does not exist
-    Then I should see "Test choice 1" in the "Timeline" "block"
-    And I should not see "Test choice 2" in the "Timeline" "block"
-    And I should not see "Test choice 3" in the "Timeline" "block"
-    And I should not see "Test choice 4" in the "Timeline" "block"
-    And I should not see "Test choice 5" in the "Timeline" "block"
-    And I should not see "Test choice 6" in the "Timeline" "block"
-    And I should not see "Test feedback 1" in the "Timeline" "block"
-    And I should not see "Test feedback 2" in the "Timeline" "block"
-    And I should not see "Test feedback 3" in the "Timeline" "block"
+    Then the following text assertions should hold:
+      | text            | assertion      | container | selector |
+      | Test choice 1   | should see     | Timeline  | block    |
+      | Test choice 2   | should not see | Timeline  | block    |
+      | Test choice 3   | should not see | Timeline  | block    |
+      | Test choice 4   | should not see | Timeline  | block    |
+      | Test choice 5   | should not see | Timeline  | block    |
+      | Test choice 6   | should not see | Timeline  | block    |
+      | Test feedback 1 | should not see | Timeline  | block    |
+      | Test feedback 2 | should not see | Timeline  | block    |
+      | Test feedback 3 | should not see | Timeline  | block    |
 
   Scenario: Search for Activity name - Advanced
     Given I log in as "student1"

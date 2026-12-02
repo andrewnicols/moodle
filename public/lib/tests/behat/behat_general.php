@@ -1002,6 +1002,105 @@ class behat_general extends behat_base {
     }
 
     /**
+     * Checks scoped text assertions together, using one polling loop and one negative settling allowance.
+     *
+     * The table must have text, assertion, container, and selector columns. Assertions are "should see" or
+     * "should not see"; cells do not need quotes. Containers must exist even for negative assertions.
+     * In JavaScript sessions, visibility determines whether text is seen. All rows are looked up again
+     * on each poll, with the normal timeout shared by appearance and visibility checks. A group containing
+     * negatives cannot pass before the reduced timeout has elapsed, independently of feature tags.
+     *
+     * @Then /^the following text assertions should hold:$/
+     * @param TableNode $table Text assertions
+     * @throws ExpectationException
+     */
+    #[ReadOnlyStep]
+    public function the_following_text_assertions_should_hold(TableNode $table): void {
+        $rows = $table->getRows();
+        if (count($rows) < 2 || $rows[0] !== ['text', 'assertion', 'container', 'selector']) {
+            throw new ExpectationException(
+                'Text assertions require the columns text, assertion, container, selector and at least one assertion row',
+                $this->getSession(),
+            );
+        }
+
+        $assertions = [];
+        $hasnegative = false;
+        foreach (array_slice($rows, 1) as $index => $row) {
+            if (
+                count($row) !== 4 || in_array('', $row, true) ||
+                !in_array($row[1], ['should see', 'should not see'], true)
+            ) {
+                throw new ExpectationException(
+                    'Invalid text assertion at row ' . ($index + 1) .
+                        ': use non-empty text, container and selector cells and "should see" or "should not see"',
+                    $this->getSession(),
+                );
+            }
+            [$text, $assertion, $container, $selectortype] = $row;
+            [$selector, $locator] = $this->transform_text_selector($selectortype, $container);
+            $literal = behat_context_helper::escape($text);
+            $assertions[] = [
+                'description' => sprintf('Row %d: "%s" %s in "%s" "%s"', $index + 1, ...$row),
+                'positive' => $assertion === 'should see',
+                'selector' => $selector,
+                'locator' => $locator,
+                'xpath' => "/descendant-or-self::*[contains(., $literal)]" .
+                    "[count(descendant::*[contains(., $literal)]) = 0]",
+            ];
+            $hasnegative = $hasnegative || $assertion === 'should not see';
+        }
+
+        $javascript = $this->running_javascript();
+        $failures = [];
+        try {
+            $this->spin(
+                function ($context, $args) use ($assertions, $javascript, &$failures): bool {
+                    $failures = [];
+                    foreach ($assertions as $assertion) {
+                        try {
+                            $containers = $context->find_all($assertion['selector'], $assertion['locator'], false, false, 0);
+                            try {
+                                $nodes = $context->find_all('xpath', $assertion['xpath'], false, reset($containers), 0);
+                            } catch (ElementNotFoundException $e) {
+                                $nodes = [];
+                            }
+                            $seen = (bool) $nodes;
+                            if ($javascript) {
+                                $seen = false;
+                                foreach ($nodes as $node) {
+                                    if ($node->isVisible()) {
+                                        $seen = true;
+                                        break;
+                                    }
+                                }
+                            }
+                            if ($seen !== $assertion['positive']) {
+                                $failures[] = $assertion['description'] . ($seen ? ' (text was found)' : ' (text is not seen)');
+                            }
+                        } catch (ElementNotFoundException $e) {
+                            $failures[] = $assertion['description'] . ' (container was not found)';
+                        } catch (StaleElementReferenceException | NoSuchElementException $e) {
+                            $failures[] = $assertion['description'] . ' (DOM changed during lookup)';
+                        }
+                    }
+
+                    return !$failures && microtime(true) >= $args['settleuntil'];
+                },
+                ['settleuntil' => microtime(true) + ($javascript && $hasnegative ? self::get_reduced_timeout() : 0)],
+                self::get_timeout(),
+                new ExpectationException('Text assertions did not settle', $this->getSession()),
+                true,
+            );
+        } catch (ExpectationException $e) {
+            throw new ExpectationException(
+                "The following text assertions failed:\n" . implode("\n", $failures),
+                $this->getSession(),
+            );
+        }
+    }
+
+    /**
      * Checks, that the first specified element appears before the second one.
      *
      * @Then :preelement :preselectortype should appear before :postelement :postselectortype
