@@ -30,6 +30,7 @@ use Behat\Gherkin\Node\StepNode;
 use Behat\Testwork\Call\CallResult;
 use Behat\Testwork\Environment\Environment;
 use Behat\Testwork\EventDispatcher\TestworkEventDispatcher;
+use Moodle\BehatExtension\Context\AssertionWait;
 use Moodle\BehatExtension\Context\Step\ChainedStep;
 use Moodle\BehatExtension\Exception\SkippedException;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
@@ -107,7 +108,7 @@ class ChainedStepTester implements StepTester {
      * @return StepResult
      */
     public function test(Environment $env, FeatureNode $feature, StepNode $step, $skip) {
-        $result = $this->singlesteptester->test($env, $feature, $step, $skip);
+        $result = AssertionWait::run_step(fn() => $this->singlesteptester->test($env, $feature, $step, $skip));
 
         if (!($result instanceof ExecutedStepResult) || !$this->supportsResult($result->getCallResult())) {
             $result = $this->checkSkipResult($result);

@@ -371,45 +371,50 @@ trait behat_session_trait {
      * @return mixed The value returned by the closure
      */
     protected function spin($lambda, $args = false, $timeout = false, $exception = false, $microsleep = false) {
-
-        // Using default timeout which is pretty high.
-        if ($timeout === false) {
-            $timeout = self::get_timeout();
-        }
-
-        $start = microtime(true);
-        $end = $start + $timeout;
-
-        do {
-            // We catch the exception thrown by the step definition to execute it again.
-            try {
-                // We don't check with !== because most of the time closures will return
-                // direct Behat methods returns and we are not sure it will be always (bool)false
-                // if it just runs the behat method without returning anything $return == null.
-                if ($return = call_user_func($lambda, $this, $args)) {
-                    return $return;
-                }
-            } catch (Exception $e) {
-                // We would use the first closure exception if no exception has been provided.
-                if (!$exception) {
-                    $exception = $e;
-                }
+        $session = $this->getSession();
+        $nested = AssertionWait::enter_spin($session);
+        try {
+            // Using default timeout which is pretty high.
+            if ($timeout === false) {
+                $timeout = self::get_timeout();
             }
 
-            if (!$this->running_javascript()) {
-                break;
+            $start = microtime(true);
+            $end = $start + $timeout;
+
+            do {
+                // We catch the exception thrown by the step definition to execute it again.
+                try {
+                    // We don't check with !== because most of the time closures will return
+                    // direct Behat methods returns and we are not sure it will be always (bool)false
+                    // if it just runs the behat method without returning anything $return == null.
+                    if ($return = call_user_func($lambda, $this, $args)) {
+                        return $return;
+                    }
+                } catch (Exception $e) {
+                    // We would use the first closure exception if no exception has been provided.
+                    if (!$exception) {
+                        $exception = $e;
+                    }
+                }
+
+                if ($nested || !$this->running_javascript()) {
+                    break;
+                }
+
+                usleep(100000);
+            } while (microtime(true) < $end);
+
+            // Using coding_exception as is a development issue if no exception has been provided.
+            if (!$exception) {
+                $exception = new coding_exception('spin method requires an exception if the callback does not throw an exception');
             }
 
-            usleep(100000);
-        } while (microtime(true) < $end);
-
-        // Using coding_exception as is a development issue if no exception has been provided.
-        if (!$exception) {
-            $exception = new coding_exception('spin method requires an exception if the callback does not throw an exception');
+            // Throwing exception to the user.
+            throw $exception;
+        } finally {
+            AssertionWait::leave_spin($session);
         }
-
-        // Throwing exception to the user.
-        throw $exception;
     }
 
     /**

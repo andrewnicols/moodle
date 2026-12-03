@@ -19,7 +19,10 @@ namespace Moodle\BehatExtension\Context;
 use Attribute;
 
 /**
- * Marks a step definition which can preserve a shared negative assertion grace period.
+ * Marks a pure read-only definition whose nested polls can defer retries to an outer poll.
+ *
+ * Consecutive read-only definitions also share a negative assertion grace period.
+ * Do not apply to actions or deliberate waits.
  *
  * @package    core
  * @category   test

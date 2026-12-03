@@ -29,8 +29,9 @@ use WeakMap;
 /**
  * Share a negative assertion grace period between consecutive read-only steps.
  *
- * Features opt in using @shared_assertion_wait. Only definitions explicitly marked
- * with ReadOnlyStep preserve the deadline; every other definition invalidates it.
+ * Only definitions explicitly marked with ReadOnlyStep preserve the deadline;
+ * every other definition invalidates it. Nested implicit polls in a read-only
+ * definition make one attempt, leaving retries to the outermost poll.
  *
  * @package    core
  * @category   test
@@ -40,6 +41,52 @@ use WeakMap;
 class AssertionWait implements CallFilter {
     /** @var WeakMap<Session, array{deadline: float, document: string}>|null Deadlines shared across contexts. */
     private static ?WeakMap $waits = null;
+
+    /** @var Session|null Session belonging to the currently executing read-only definition. */
+    private static ?Session $readonlysession = null;
+
+    /** @var WeakMap<Session, int>|null Active polling depth in each browser session. */
+    private static ?WeakMap $spins = null;
+
+    /**
+     * Scope read-only classification to one definition execution.
+     *
+     * @param callable $callback Step execution
+     * @return mixed Step result
+     */
+    public static function run_step(callable $callback): mixed {
+        $previous = self::$readonlysession;
+        self::$readonlysession = null;
+        try {
+            return $callback();
+        } finally {
+            self::$readonlysession = $previous;
+        }
+    }
+
+    /**
+     * Enter a poll and determine whether an outer read-only poll owns retries.
+     *
+     * @param Session $session Browser session
+     * @return bool Whether this poll should make only one attempt
+     */
+    public static function enter_spin(Session $session): bool {
+        self::$spins ??= new WeakMap();
+        $depth = self::$spins[$session] ?? 0;
+        self::$spins[$session] = $depth + 1;
+        return $depth > 0 && self::$readonlysession === $session;
+    }
+
+    /**
+     * Leave a poll, whether it succeeded, failed or threw an error.
+     *
+     * @param Session $session Browser session
+     */
+    public static function leave_spin(Session $session): void {
+        if (--self::$spins[$session] === 0) {
+            unset(self::$spins[$session]);
+        }
+    }
 
     /**
      * Only step definitions can start or invalidate an assertion block.
@@ -58,12 +105,8 @@ class AssertionWait implements CallFilter {
      * @return Call
      */
     public function filterCall(Call $call): Call {
+        self::$readonlysession = null;
         if (!$call instanceof DefinitionCall) {
-            return $call;
-        }
-
-        if (!$call->getFeature()->hasTag('shared_assertion_wait')) {
-            self::reset();
             return $call;
         }
 
@@ -90,6 +133,7 @@ class AssertionWait implements CallFilter {
         }
 
         $readonly = (bool) $reflection->getAttributes(ReadOnlyStep::class);
+        self::$readonlysession = $readonly ? $session : null;
         $document = '';
         if ($readonly) {
             $document = (string) $session->evaluateScript(<<<'JS'
