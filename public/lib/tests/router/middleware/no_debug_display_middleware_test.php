@@ -32,21 +32,42 @@ use GuzzleHttp\Psr7\ServerRequest;
 #[\PHPUnit\Framework\Attributes\CoversClass(no_debug_display_middleware::class)]
 final class no_debug_display_middleware_test extends route_testcase {
     /**
-     * Debugging is not displayed while the route handles the request.
+     * Only marked routes suppress debugging, without clearing an existing veto.
+     *
+     * @param bool $marked Whether the route is marked for suppression
+     * @param bool $initial Whether debugging is initially permitted
+     * @param bool $expected Whether debugging is permitted in the route
      */
-    public function test_debugging_not_displayed_in_route(): void {
+    #[\PHPUnit\Framework\Attributes\DataProvider('debug_display_provider')]
+    public function test_debugging_not_displayed_in_route(bool $marked, bool $initial, bool $expected): void {
+        debug::set_display_debugging($initial);
         $app = $this->get_simple_app();
         $app->add(di::get(no_debug_display_middleware::class));
         $app->addRoutingMiddleware();
 
         $displayed = null;
-        $app->map(['GET'], '/test', function ($request, $response) use (&$displayed) {
+        $route = $app->map(['GET'], '/test', function ($request, $response) use (&$displayed) {
             $displayed = debug::should_display_debugging();
             return $response;
-        })->setArgument(no_debug_display_middleware::class, '1');
+        });
+        if ($marked) {
+            $route->setArgument(no_debug_display_middleware::class, '1');
+        }
 
-        $this->assertTrue(debug::should_display_debugging());
         $app->handle(new ServerRequest('GET', '/test'));
-        $this->assertFalse($displayed);
+        $this->assertSame($expected, $displayed);
+    }
+
+    /**
+     * Routes with and without a debug-display veto.
+     *
+     * @return array
+     */
+    public static function debug_display_provider(): array {
+        return [
+            'Marked route' => [true, true, false],
+            'Unmarked route' => [false, true, true],
+            'Existing veto' => [false, false, false],
+        ];
     }
 }

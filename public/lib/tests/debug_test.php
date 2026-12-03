@@ -53,6 +53,36 @@ final class debug_test extends \advanced_testcase {
         debug::set_display_debugging(true);
 
         $this->assertTrue(debug::should_display_debugging());
+        $this->assertSame('0', ini_get('display_errors'));
+        $this->assertSame('1', ini_get('log_errors'));
+        $this->assertSame('1', ini_get('zend.exception_ignore_args'));
+    }
+
+    /**
+     * Full bootstrap preserves suppression, and diagnostics are logged rather than displayed.
+     */
+    public function test_bootstrap_preserves_suppression(): void {
+        $process = proc_open([PHP_BINARY, __DIR__ . '/fixtures/debug_display.php'], [
+            1 => ['pipe', 'w'],
+            2 => ['pipe', 'w'],
+        ], $pipes);
+        $this->assertIsResource($process);
+
+        $stdout = stream_get_contents($pipes[1]);
+        $stderr = stream_get_contents($pipes[2]);
+        fclose($pipes[1]);
+        fclose($pipes[2]);
+        $exitcode = proc_close($process);
+
+        $this->assertSame(0, $exitcode, $stdout . $stderr);
+        $this->assertJson($stdout, $stdout . $stderr);
+        $this->assertSame([
+            'display_errors' => '0',
+            'debugdisplay' => true,
+            'no_debug_display' => false,
+        ], json_decode($stdout, true, flags: JSON_THROW_ON_ERROR));
+        $this->assertStringContainsString('Suppressed Moodle debugging', $stderr);
+        $this->assertStringContainsString('Suppressed PHP warning', $stderr);
     }
 
     /**

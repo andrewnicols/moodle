@@ -479,11 +479,28 @@ final class router_test extends route_testcase {
      */
     #[\PHPUnit\Framework\Attributes\DataProvider('debug_display_provider')]
     public function test_debug_display(string $method, string $path, bool $expected): void {
+        global $CFG;
+
         $this->resetAfterTest();
+        $CFG->debugdisplay = 1;
+        ini_set('display_errors', '1');
+
+        $beforebootstrap = null;
+        $bootstrap = $this->getMockBuilder(\core\router\middleware\moodle_bootstrap_middleware::class)
+            ->onlyMethods(['load_full_moodle'])
+            ->getMock();
+        $bootstrap->expects($this->once())
+            ->method('load_full_moodle')
+            ->willReturnCallback(function () use (&$beforebootstrap): void {
+                $beforebootstrap = [debug::should_display_debugging(), ini_get('display_errors')];
+            });
+        di::set(\core\router\middleware\moodle_bootstrap_middleware::class, $bootstrap);
 
         $this->get_app()->handle($this->create_request($method, $path, ''));
 
+        $this->assertSame([$expected, $expected ? '1' : '0'], $beforebootstrap);
         $this->assertSame($expected, debug::should_display_debugging());
+        $this->assertSame(1, $CFG->debugdisplay);
     }
 
     /**
@@ -497,5 +514,6 @@ final class router_test extends route_testcase {
         yield 'Shim' => ['GET', '/lib/exampleshimroute.php', false];
         yield 'Shortlink' => ['GET', '/s/abcdef', false];
         yield 'Page' => ['GET', '/core/check/controller/test', true];
+        yield 'OAuth2' => ['POST', '/oauth2/token', true];
     }
 }
