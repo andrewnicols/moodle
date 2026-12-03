@@ -43,7 +43,7 @@ final class no_debug_display_middleware_test extends route_testcase {
         $app->map(['GET'], '/test', function ($request, $response) use (&$displayed) {
             $displayed = debug::should_display_debugging();
             return $response;
-        });
+        })->setArgument(no_debug_display_middleware::class, '1');
 
         $this->assertTrue(debug::should_display_debugging());
         $app->handle(new ServerRequest('GET', '/test'));

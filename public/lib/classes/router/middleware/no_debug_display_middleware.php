@@ -21,6 +21,7 @@ use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
 use Psr\Http\Server\RequestHandlerInterface;
+use Slim\Routing\RouteContext;
 
 /**
  * Middleware to send debugging and PHP errors to the error log instead of the response.
@@ -32,7 +33,10 @@ use Psr\Http\Server\RequestHandlerInterface;
 class no_debug_display_middleware implements MiddlewareInterface {
     #[\Override]
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface {
-        debug::set_display_debugging(false);
+        $route = RouteContext::fromRequest($request)->getRoute();
+        if ($route?->getArgument(self::class) === '1') {
+            debug::set_display_debugging(false);
+        }
 
         return $handler->handle($request);
     }
