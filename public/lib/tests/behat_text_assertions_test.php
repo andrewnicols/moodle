@@ -83,7 +83,6 @@ final class behat_text_assertions_test extends \basic_testcase {
             'header only' => [[$header]],
             'wrong columns' => [[['text', 'expectation', 'container', 'selector'], ['x', 'should see', '//main', 'xpath_element']]],
             'unknown assertion' => [[$header, ['x', 'see', '//main', 'xpath_element']]],
-            'empty text' => [[$header, ['', 'should see', '//main', 'xpath_element']]],
             'empty container' => [[$header, ['x', 'should not see', '', 'xpath_element']]],
             'empty selector' => [[$header, ['x', 'should see', '//main', '']]],
             'unknown selector' => [[$header, ['x', 'should see', '//main', 'not_a_selector']]],
@@ -97,9 +96,16 @@ final class behat_text_assertions_test extends \basic_testcase {
      * @param string $assertion Expectation
      * @param array $visible Visibility of matching nodes
      * @param bool $passes Expected outcome
+     * @param string $text Text to find, including empty outline substitutions
      */
     #[DataProvider('visibility_provider')]
-    public function test_visibility(bool $javascript, string $assertion, array $visible, bool $passes): void {
+    public function test_visibility(
+        bool $javascript,
+        string $assertion,
+        array $visible,
+        bool $passes,
+        string $text = 'Target',
+    ): void {
         $driver = $this->createMock(CoreDriver::class);
         $nodes = [];
         foreach ($visible as $visibility) {
@@ -123,11 +129,11 @@ final class behat_text_assertions_test extends \basic_testcase {
         );
         if (!$passes) {
             $this->expectException(ExpectationException::class);
-            $this->expectExceptionMessage('Row 1: "Target" ' . $assertion . ' in "//main" "xpath_element"');
+            $this->expectExceptionMessage('Row 1: "' . $text . '" ' . $assertion . ' in "//main" "xpath_element"');
         }
         $context->the_following_text_assertions_should_hold(new TableNode([
             ['text', 'assertion', 'container', 'selector'],
-            ['Target', $assertion, '//main', 'xpath_element'],
+            [$text, $assertion, '//main', 'xpath_element'],
         ]));
     }
 
@@ -147,6 +153,10 @@ final class behat_text_assertions_test extends \basic_testcase {
             'non-JS positive' => [false, 'should see', [false], true],
             'non-JS negative' => [false, 'should not see', [false], false],
             'non-JS absence' => [false, 'should not see', [], true],
+            'empty positive' => [true, 'should see', [true], true, ''],
+            'empty hidden positive' => [true, 'should see', [false], false, ''],
+            'empty visible negative' => [true, 'should not see', [true], false, ''],
+            'empty non-JS positive' => [false, 'should see', [false], true, ''],
         ];
     }
 

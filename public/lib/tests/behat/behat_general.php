@@ -1006,6 +1006,7 @@ class behat_general extends behat_base {
      *
      * The table must have text, assertion, container, and selector columns. Assertions are "should see" or
      * "should not see"; cells do not need quotes. Containers must exist even for negative assertions.
+     * Text may be empty, including after scenario-outline expansion, as with individual text assertions.
      * In JavaScript sessions, visibility determines whether text is seen. Groups containing negatives defer
      * DOM lookups until the reduced settling timeout has elapsed, independently of feature tags. All rows
      * are then looked up afresh on each validation poll, sharing the normal timeout.
@@ -1028,12 +1029,12 @@ class behat_general extends behat_base {
         $hasnegative = false;
         foreach (array_slice($rows, 1) as $index => $row) {
             if (
-                count($row) !== 4 || in_array('', $row, true) ||
+                count($row) !== 4 || $row[2] === '' || $row[3] === '' ||
                 !in_array($row[1], ['should see', 'should not see'], true)
             ) {
                 throw new ExpectationException(
                     'Invalid text assertion at row ' . ($index + 1) .
-                        ': use non-empty text, container and selector cells and "should see" or "should not see"',
+                        ': use non-empty container and selector cells and "should see" or "should not see"',
                     $this->getSession(),
                 );
             }
