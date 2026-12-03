@@ -86,6 +86,7 @@ final class behat_text_assertions_test extends \basic_testcase {
             'empty container' => [[$header, ['x', 'should not see', '', 'xpath_element']]],
             'empty selector' => [[$header, ['x', 'should see', '//main', '']]],
             'unknown selector' => [[$header, ['x', 'should see', '//main', 'not_a_selector']]],
+            'deprecated named selector' => [[$header, ['x', 'should see', '//main', 'named']]],
         ];
     }
 
@@ -157,6 +158,53 @@ final class behat_text_assertions_test extends \basic_testcase {
             'empty hidden positive' => [true, 'should see', [false], false, ''],
             'empty visible negative' => [true, 'should not see', [true], false, ''],
             'empty non-JS positive' => [false, 'should see', [false], true, ''],
+        ];
+    }
+
+    /**
+     * Containers accept the same named and native selectors as individual assertions.
+     *
+     * @param string $selector Container selector
+     * @param string $locator Container locator
+     */
+    #[DataProvider('container_selector_provider')]
+    public function test_container_selectors(string $selector, string $locator): void {
+        $driver = $this->createMock(CoreDriver::class);
+        $context = $this->context($driver);
+        $handler = $context->getSession()->getSelectorsHandler();
+        $handler->registerSelector('named_partial', new \behat_partial_named_selector());
+        $handler->registerSelector('named_exact', new \behat_exact_named_selector());
+        $container = new NodeElement('//main', $context->getSession());
+        $text = $this->createMock(NodeElement::class);
+        $text->method('isVisible')->willReturn(true);
+        $driver->expects($this->exactly(2))->method('find')->willReturnOnConsecutiveCalls([$container], [$text]);
+        $context->expects($this->once())->method('spin')->willReturnCallback(
+            function ($callback, $args) use ($context): bool {
+                $this->assertTrue($callback($context, $args));
+                return true;
+            },
+        );
+        $context->the_following_text_assertions_should_hold(new TableNode([
+            ['text', 'assertion', 'container', 'selector'],
+            ['Expected', 'should see', $locator, $selector],
+        ]));
+    }
+
+    /**
+     * Named selectors used by adopted tables and native Mink selectors.
+     *
+     * @return array
+     */
+    public static function container_selector_provider(): array {
+        return [
+            'field' => ['field', 'type'],
+            'fieldset' => ['fieldset', 'Filter 1'],
+            'block' => ['block', 'Course overview'],
+            'table' => ['table', 'participants'],
+            'CSS alias' => ['css_element', '#main'],
+            'XPath alias' => ['xpath_element', '//main'],
+            'native CSS' => ['css', '#main'],
+            'native XPath' => ['xpath', '//main'],
         ];
     }
 

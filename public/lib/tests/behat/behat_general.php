@@ -1007,6 +1007,7 @@ class behat_general extends behat_base {
      * The table must have text, assertion, container, and selector columns. Assertions are "should see" or
      * "should not see"; cells do not need quotes. Containers must exist even for negative assertions.
      * Text may be empty, including after scenario-outline expansion, as with individual text assertions.
+     * Containers accept the same selectors as individual scoped text assertions.
      * In JavaScript sessions, visibility determines whether text is seen. Groups containing negatives defer
      * DOM lookups until the reduced settling timeout has elapsed, independently of feature tags. All rows
      * are then looked up afresh on each validation poll, sharing the normal timeout.
@@ -1027,6 +1028,7 @@ class behat_general extends behat_base {
 
         $assertions = [];
         $hasnegative = false;
+        $allowedselectors = behat_selectors::get_allowed_selectors();
         foreach (array_slice($rows, 1) as $index => $row) {
             if (
                 count($row) !== 4 || $row[2] === '' || $row[3] === '' ||
@@ -1039,13 +1041,22 @@ class behat_general extends behat_base {
                 );
             }
             [$text, $assertion, $container, $selectortype] = $row;
-            [$selector, $locator] = $this->transform_text_selector($selectortype, $container);
+            if (
+                $selectortype === 'named' ||
+                (!isset($allowedselectors[$selectortype]) && $selectortype !== 'xpath' &&
+                    !$this->getSession()->getSelectorsHandler()->isSelectorRegistered($selectortype))
+            ) {
+                throw new ExpectationException(
+                    'The "' . $selectortype . '" selector type does not exist or is deprecated',
+                    $this->getSession(),
+                );
+            }
             $literal = behat_context_helper::escape($text);
             $assertions[] = [
                 'description' => sprintf('Row %d: "%s" %s in "%s" "%s"', $index + 1, ...$row),
                 'positive' => $assertion === 'should see',
-                'selector' => $selector,
-                'locator' => $locator,
+                'selector' => $selectortype,
+                'locator' => $container,
                 'xpath' => "/descendant-or-self::*[contains(., $literal)]" .
                     "[count(descendant::*[contains(., $literal)]) = 0]",
             ];
