@@ -17,7 +17,7 @@
 namespace core;
 
 /**
- * Whether debugging may be displayed in the output of the current request.
+ * Request-level permission to display debugging, independent of site display settings.
  *
  * @package    core
  * @copyright  Meirza Arson <meirza.arson@moodle.com>
@@ -28,7 +28,10 @@ class debug {
     private static ?bool $displaydebugging = null;
 
     /**
-     * Whether debugging may be displayed, rather than sent to the error log.
+     * Whether the request permits debugging to be displayed.
+     *
+     * A true result allows normal debugging and display settings to apply; it does not
+     * mean that diagnostics will be displayed. A false result vetoes display.
      *
      * @return bool
      */
@@ -41,9 +44,13 @@ class debug {
     }
 
     /**
-     * Set whether debugging may be displayed from this point in the request.
+     * Set whether the request permits debugging to be displayed from this point onwards.
      *
-     * @param bool $displaylogs
+     * False sends enabled debugging messages to the error log and disables PHP error display,
+     * without changing the site's debugging configuration. True clears the request-level veto;
+     * it neither enables diagnostics nor restores PHP error settings.
+     *
+     * @param bool $displaylogs Whether the request permits debugging to be displayed
      */
     public static function set_display_debugging(bool $displaylogs = true): void {
         self::$displaydebugging = $displaylogs;
