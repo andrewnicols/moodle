@@ -30,6 +30,8 @@
 require_once(__DIR__ . '/../../behat/behat_base.php');
 
 use Moodle\BehatExtension\Context\AssertionWait;
+use Behat\Gherkin\Node\ExampleNode;
+use Behat\Gherkin\Node\ScenarioInterface;
 
 use Behat\Testwork\Hook\Scope\BeforeSuiteScope,
     Behat\Testwork\Hook\Scope\AfterSuiteScope,
@@ -75,6 +77,9 @@ class behat_hooks extends behat_base {
      * @var bool Scenario running
      */
     protected $scenariorunning = false;
+
+    /** @var ScenarioInterface|null Scenario or outline example currently being executed. */
+    protected ?ScenarioInterface $currentscenario = null;
 
     /**
      * Some exceptions can only be caught in a before or after step hook,
@@ -398,6 +403,7 @@ EOF;
     public function before_scenario_hook(BeforeScenarioScope $scope) {
         global $DB;
 
+        $this->currentscenario = $scope->getScenario();
         AssertionWait::reset();
         if (self::$currentscenarioexception) {
             // A BeforeScenario hook triggered an exception and marked this test as failed.
@@ -771,26 +777,30 @@ EOF;
             $dir = $CFG->behat_faildump_path . DIRECTORY_SEPARATOR . $faildumpdir;
         }
 
-        // The scenario title + the failed step text.
-        // We want a i-am-the-scenario-title_i-am-the-failed-step.$filetype format.
-        $filename = $scope->getFeature()->getTitle() . '_' . $scope->getStep()->getText();
-
-        // As file name is limited to 255 characters. Leaving 5 chars for line number and 4 chars for the file.
-        // extension as we allow .png for images and .html for DOM contents.
-        $filenamelen = 245;
-
-        // Suffix suite name to faildump file, if it's not default suite.
+        $featurepath = str_replace('\\', '/', $scope->getFeature()->getFile() ?? '');
+        $root = rtrim(str_replace('\\', '/', $CFG->root), '/') . '/';
+        if (str_starts_with($featurepath, $root)) {
+            $featurepath = substr($featurepath, strlen($root));
+        }
+        $featurepath = preg_replace('/\.feature$/', '', $featurepath);
+        $step = $scope->getStep();
         $suitename = $scope->getSuite()->getName();
-        if ($suitename != 'default') {
-            $suitename = '_' . $suitename;
-            $filenamelen = $filenamelen - strlen($suitename);
-        } else {
-            // No need to append suite name for default.
-            $suitename = '';
+        $scenarioline = $this->currentscenario?->getLine();
+        $suffix = '';
+        if ($scenarioline !== null) {
+            $suffix .= $this->currentscenario instanceof ExampleNode ? '_example-' : '_scenario-';
+            $suffix .= $scenarioline;
+        }
+        $suffix .= '_step-' . $step->getLine();
+        if ($suitename !== 'default') {
+            $suffix .= '_suite-' . substr(preg_replace('/[^a-zA-Z0-9_-]+/', '-', $suitename), 0, 40);
         }
 
-        $filename = preg_replace('/([^a-zA-Z0-9\_]+)/', '-', $filename);
-        $filename = substr($filename, 0, $filenamelen) . $suitename . '_' . $scope->getStep()->getLine() . '.' . $filetype;
+        // Keep identities distinct even when sanitising or truncating their readable names.
+        $identity = implode("\0", [$featurepath, $scenarioline, $step->getLine(), $step->getText(), $suitename]);
+        $suffix .= '_' . substr(sha1($identity), 0, 10);
+        $filename = preg_replace('/[^a-zA-Z0-9_-]+/', '-', $featurepath . '_' . $step->getText());
+        $filename = substr($filename, 0, 255 - strlen('.html') - strlen($suffix)) . $suffix . '.' . $filetype;
 
         return array($dir, $filename);
     }
