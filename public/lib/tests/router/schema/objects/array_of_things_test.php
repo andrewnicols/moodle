@@ -56,17 +56,38 @@ final class array_of_things_test extends route_testcase {
     }
 
     public function test_referenced_object_typebase(): void {
+        $api = new specification();
+        $child = new scalar_type(param::INT);
         $object = new class ( // phpcs:ignore
-            thingtype: new scalar_type(param::INT),
+            thingtype: $child,
         ) extends array_of_things implements referenced_object {
         };
 
-        $schema = $object->get_openapi_description(new specification());
+        $schema = $object->get_openapi_description($api);
         $this->assertArrayHasKey('$ref', $schema->additionalProperties);
+        $this->assertTrue($api->is_reference_defined($schema->additionalProperties['$ref']));
 
         $reference = $object->get_openapi_schema(new specification());
         $this->assertObjectNotHasProperty('type', $reference);
         $this->assertObjectHasProperty('$ref', $reference);
+    }
+
+    public function test_nested_schema_is_registered(): void {
+        $api = new specification();
+        $child = new schema_object(content: [
+            'id' => new scalar_type(param::INT),
+            'name' => new scalar_type(param::TEXT),
+        ]);
+        $object = new schema_object(content: [
+            'options' => new array_of_things(thingtype: $child),
+        ]);
+
+        $schema = $object->get_openapi_schema($api);
+        $reference = $schema->properties->options->additionalProperties['$ref'];
+
+        $this->assertTrue($api->is_reference_defined($reference));
+        $registered = $api->get_schema()->components->schemas->{$child->get_reference(qualify: false)};
+        $this->assertEquals($child->get_openapi_description($api), $registered);
     }
 
     public function test_basics(): void {
